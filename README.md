@@ -4,7 +4,12 @@ See how AI companies and their investors are connected, with the evidence behind
 
 **Live site:** https://peihannnn.github.io/ai-atlas/
 
-- **Map:** 306 linked companies and investors, 599 linked pairs. Filter by investment, acquisitions, partnerships, chips and cloud, shared people, or rivals and lawsuits.
+- **Home:** a guessing game with an octopus. Feed it the right names (who backed both OpenAI and Anthropic?) and its arms take hold of them, with a source for each. Then play with every company: point at one and the octopus grabs the companies it is linked to. You can also pick the octopus up and let go.
+- **Eight arms:** the whole industry as one octopus, an arm for each category. Click an arm to list everyone in it.
+- **One company as an octopus:** the companies it funded, or its backers, along eight arms.
+- **Money map:** investors, AI labs and tech companies, with a line for each sourced link. Lab cards show the latest valuation, its history and the number of backers; moving dots show which way the money goes. Four questions open their own view, such as who backs both OpenAI and Anthropic. Every headline number is counted from the data and tested.
+- **Company page:** one arm, close up, that grows down the page as you scroll, with each relationship and its quotes beside it.
+- **Map:** 306 linked companies and investors, 599 linked pairs, grouped by category. Filter by investment, acquisitions, partnerships, chips and cloud, shared people, or rivals and lawsuits.
 - **Evidence:** each link opens the sentence that states it, the news article cited for it, and the exact version of the page it came from.
 - **Connection finder:** choose any two companies to see the shortest chain between them, with evidence for each step.
 - **Trends:** valuation and revenue over time for the main AI labs.
@@ -39,5 +44,7 @@ npm test
 Pushing to `main` tests, builds and publishes the site. The tests check the data too: every link must have a source.
 
 ## Credits
+
+The idea of jumping from one company to the next comes from [BookJumpr](https://bookjumpr.com/), which does this for books. The octopus is original and drawn by code (`src/lib/ink.js`). This project isn't connected to it.
 
 Quotes: Wikipedia contributors, CC BY-SA 4.0. Valuation and revenue: [Epoch AI](https://epoch.ai/data/ai-companies), CC BY. Company facts: Wikidata, CC0.

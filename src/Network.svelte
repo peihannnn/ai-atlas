@@ -1,9 +1,9 @@
 <script>
   import { untrack } from 'svelte'
-  let { atlas, links, selectedId = null, pathIds = [] } = $props()
-  let width = $state(0), hoverId = $state(null)
+  import { GROUPS } from './lib/atlas.js'
+  let { atlas, links, selectedId = null, pathIds = [], mini = false, base = '#/network/' } = $props()
+  let width = $state(0), height = $state(0), hoverId = $state(null)
   let view = $state({ k: 1, x: 0, y: 0 })
-  const height = $derived(width < 560 ? 480 : Math.max(560, Math.min(760, width * 0.8)))
   const radius = (c) => 3 + Math.sqrt(c.degree) * 1.9
 
   const nodes = $derived.by(() => {
@@ -18,6 +18,29 @@
   })
   const onPath = (l) => pathIds.some((id, i) => i && ((l.from === id && l.to === pathIds[i - 1]) || (l.to === id && l.from === pathIds[i - 1])))
   const isLit = (l) => (focusId ? l.from === focusId || l.to === focusId : onPath(l))
+  // A soft patch of colour and a name for each category.
+  const regions = $derived.by(() => Object.entries(GROUPS).map(([name, color]) => {
+    const at = nodes.filter((c) => c.group === name)
+    if (at.length < 4) return null
+    const x = at.reduce((s, c) => s + c.x, 0) / at.length, y = at.reduce((s, c) => s + c.y, 0) / at.length
+    return { name, color, x, y, r: 1.5 * Math.sqrt(at.reduce((s, c) => s + (c.x - x) ** 2 + (c.y - y) ** 2, 0) / at.length) + 30 }
+  }).filter(Boolean))
+  const regionSize = $derived(width < 560 ? 13 : 21)
+  // Category names move up or down a little when two would overlap.
+  const regionNames = $derived.by(() => {
+    const out = []
+    for (const g of regions) {
+      const w = g.name.length * regionSize * 0.56, h = regionSize * 1.15
+      const x = Math.max(w / 2 + 4, Math.min(width - w / 2 - 4, px(g)))
+      const y = [0, -1, 1, -2, 2].map((n) => py(g) + n * h).find((y) => !out.some((o) => Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < h))
+      if (y !== undefined) out.push({ ...g, x, y, w, h })
+    }
+    return out
+  })
+  const curve = (a, b) => {
+    const [x1, y1, x2, y2] = [px(a), py(a), px(b), py(b)]
+    return `M${x1},${y1}Q${(x1 + x2) / 2 + (y2 - y1) * 0.14},${(y1 + y2) / 2 - (x2 - x1) * 0.14} ${x2},${y2}`
+  }
   const px = (c) => c.x * view.k + view.x, py = (c) => c.y * view.k + view.y
   const r = (c) => Math.max(2.5, radius(c) * Math.min(1.3, Math.max(0.5, view.k)))
 
@@ -26,11 +49,13 @@
     const out = []
     // Names must also stay clear of the larger dots.
     const placed = nodes.filter((c) => c.degree >= 6 && (!lit || lit.has(c.id))).map((c) => ({ id: c.id, x0: px(c) - r(c), y0: py(c) - r(c), w: r(c) * 2, h: r(c) * 2 }))
+    if (!lit && !mini) for (const g of regionNames) placed.push({ x0: g.x - g.w / 2, y0: g.y - g.h / 2, w: g.w, h: g.h })
     const rank = (c) => (c.id === focusId ? 1e6 : lit?.has(c.id) ? 1e4 : 0) + c.degree
     for (const c of nodes.toSorted((a, b) => rank(b) - rank(a))) {
       if (lit && !lit.has(c.id)) continue
-      const big = c.degree >= 16, size = big ? 14 : 12
-      const w = c.name.length * size * 0.56 + 4, x = px(c), y = py(c)
+      if (mini && c.id !== selectedId) continue
+      const big = c.degree >= 16, size = big || mini ? 14 : 12
+      const w = c.name.length * size * 0.55 + 6, x = px(c), y = py(c)
       if (x < -40 || x > width + 40 || y < -20 || y > height + 20) continue
       const h = size * 1.3, gap = r(c) + 3
       const spots = [['start', x + gap, y], ['end', x - gap, y], ['middle', x, y - gap - h / 2], ['middle', x, y + gap + h / 2]]
@@ -52,8 +77,8 @@
     if (!width || !list.length) return
     const xs = list.map((c) => c.x), ys = list.map((c) => c.y)
     const [a, b, c, d] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-    const k = Math.min(3, (width - 90) / (b - a || 1), (height - 60) / (d - c || 1))
-    view = { k, x: width / 2 - ((a + b) / 2) * k, y: height / 2 - ((c + d) / 2) * k }
+    const k = Math.min(mini ? 1.2 : 2.4, (width - 90) / (b - a || 1), (height - (mini ? 40 : 150)) / (d - c || 1))
+    view = { k, x: width / 2 - ((a + b) / 2) * k, y: height / 2 + (mini ? 0 : 22) - ((c + d) / 2) * k }
   }
   $effect(() => {
     void [width, height, links, selectedId, pathIds.join()]
@@ -65,8 +90,8 @@
     view = { k, x: cx - (cx - view.x) * s, y: cy - (cy - view.y) * s }
   }
   function wheel(node) {
-    // Plain scrolling still scrolls the page; pinch or Ctrl/Cmd + scroll zooms.
-    const on = (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const b = node.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.008), e.clientX - b.left, e.clientY - b.top) }
+    // Scrolling moves the map; pinch or Ctrl/Cmd + scroll zooms.
+    const on = (e) => { if (mini) return; e.preventDefault(); if (!e.ctrlKey && !e.metaKey) { view = { ...view, x: view.x - e.deltaX, y: view.y - e.deltaY }; return } const b = node.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.008), e.clientX - b.left, e.clientY - b.top) }
     node.addEventListener('wheel', on, { passive: false })
     return () => node.removeEventListener('wheel', on)
   }
@@ -90,28 +115,31 @@
 </script>
 
 <svelte:window onpointerup={up} onpointercancel={up} />
-<div class="map" bind:clientWidth={width}>
+<div class={['map', mini && 'mini']} bind:clientWidth={width} bind:clientHeight={height}>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <svg {width} {height} role="group" aria-label="Map of {nodes.length} companies and {links.length} links" {@attach wheel}
-    onpointerdown={down} onpointermove={drag} onclickcapture={(e) => { if (moved > 4) { e.preventDefault(); e.stopPropagation() } }} ondragstart={(e) => e.preventDefault()}>
+    onpointerdown={mini ? null : down} onpointermove={mini ? null : drag} onclickcapture={(e) => { if (moved > 4) { e.preventDefault(); e.stopPropagation() } }} ondragstart={(e) => e.preventDefault()}>
+    <defs>{#each regions as g, i}<radialGradient id="g{mini ? 'm' : ''}{i}"><stop offset="0" stop-color={g.color} stop-opacity="0.16" /><stop offset="1" stop-color={g.color} stop-opacity="0" /></radialGradient>{/each}</defs>
+    {#each regions as g, i (g.name)}<circle cx={px(g)} cy={py(g)} r={g.r * view.k} fill="url(#g{mini ? 'm' : ''}{i})" />{/each}
     {#each links as l (l.type + l.from + l.to)}
       {@const a = atlas.byId.get(l.from)}{@const b = atlas.byId.get(l.to)}
-      <line class={['tie', lit && (isLit(l) ? 'on' : 'off')]} x1={px(a)} y1={py(a)} x2={px(b)} y2={py(b)} stroke-width={Math.min(5, 0.8 + l.evidence.length * 0.35)} />
+      <path class={['tie', lit && (isLit(l) ? 'on' : 'off')]} d={curve(a, b)} stroke-width={Math.min(4, 0.7 + l.evidence.length * 0.3)} />
     {/each}
     {#each nodes as c (c.id)}
-      <a href="#/company/{c.id}" aria-label="{c.name}, linked to {c.degree} companies" class={['node', c.group === 'Investors' && 'investor', (c.id === selectedId || pathIds.includes(c.id)) && 'chosen', lit && !lit.has(c.id) && 'off']}
+      <a href="{base}{c.id}" tabindex={mini ? -1 : 0} style="--c:{GROUPS[c.group]}" aria-label="{c.name}, linked to {c.degree} companies" class={['node', (c.id === selectedId || pathIds.includes(c.id)) && 'chosen', lit && !lit.has(c.id) && 'off']}
         onpointerenter={(e) => { if (e.pointerType === 'mouse' && !fingers.size) hoverId = c.id }} onpointerleave={() => (hoverId = null)} onfocus={(e) => { if (e.currentTarget.matches(':focus-visible')) hoverId = c.id }} onblur={() => (hoverId = null)}>
         <circle class="hit" cx={px(c)} cy={py(c)} r={Math.max(10, r(c))} />
         <circle cx={px(c)} cy={py(c)} r={r(c)} />
       </a>
     {/each}
+    {#if !lit && !mini}{#each regionNames as g (g.name)}<text class="region" x={g.x} y={g.y} font-size={regionSize} style="--c:{g.color}" text-anchor="middle">{g.name}</text>{/each}{/if}
     {#each labels as t (t.c.id)}
       <text class={['label', t.big && 'big', t.c.id === focusId && 'chosen']} x={t.x} y={t.y} font-size={t.size} text-anchor={t.anchor}>{t.c.name}</text>
     {/each}
   </svg>
-  <div class="zoom">
+  {#if !mini}<div class="zoom">
     <button onclick={() => zoom(1.4)} aria-label="Zoom in">+</button>
     <button onclick={() => zoom(1 / 1.4)} aria-label="Zoom out">−</button>
-    <button onclick={() => fit(nodes)}>Fit all</button>
-  </div>
+    <button onclick={() => fit(nodes)}>Fit</button>
+  </div>{/if}
 </div>

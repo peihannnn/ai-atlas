@@ -2,7 +2,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { buildAtlas, findPath, markNames, neighbours, search, visibleLinks } from '../src/lib/atlas.js'
+import { STORIES, quiz, buildStory, leadQuote, worthOf } from '../src/lib/stories.js'
+import { layoutFlow } from '../src/lib/flow.js'
+import { SIZE, poseBody, single } from '../src/lib/octopus.js'
+import { HANDS, SIDES, choose, stretch } from '../src/lib/grab.js'
+import { CATEGORIES, WORLD, layoutWorld, touch, world } from '../src/lib/world.js'
+import { GROUPS, buildAtlas, findPath, markNames, neighbours, search, sideOf, visibleLinks } from '../src/lib/atlas.js'
 const read = (f) => JSON.parse(readFileSync(new URL(`../public/data/${f}`, import.meta.url)))
 const data = read('atlas.json'), evidence = read('evidence.json'), atlas = buildAtlas(data)
 const corrections = JSON.parse(readFileSync(new URL('../pipeline/corrections.json', import.meta.url)))
@@ -31,7 +36,6 @@ test('headline numbers match the data', () => {
   assert.equal(data.stats.linked, data.companies.filter((c) => c.degree).length)
 })
 test('known facts come out the right way round', () => {
-  const has = (type, from, to) => data.links.some((l) => l.type === type && l.from === from && l.to === to)
   assert.ok(has('investment', 'amazon', 'anthropic'))
   assert.ok(has('acquisition', 'spacex', 'xai-spacexsi') && !has('acquisition', 'xai-spacexsi', 'spacex'))
   assert.ok(has('people', 'openai', 'anthropic'))
@@ -48,4 +52,97 @@ test('search, filters and highlighting', () => {
   assert.ok(visibleLinks(atlas, { lens: 'money' }).every((l) => l.type === 'investment'))
   assert.equal(neighbours(atlas, 'openai').length, atlas.byId.get('openai').degree)
   assert.deepEqual(markNames('Nvidia backs xAI.', [atlas.byId.get('nvidia'), atlas.byId.get('xai-spacexsi')]).filter((p) => p.name).map((p) => p.text), ['Nvidia', 'xAI'])
+})
+test('each link goes on one side of a company page', () => {
+  const l = data.links.find((l) => l.type === 'investment' && l.from === 'amazon' && l.to === 'anthropic')
+  assert.deepEqual([sideOf(l, 'anthropic'), sideOf(l, 'amazon')], ['in', 'out'])
+  assert.equal(sideOf(data.links.find((l) => l.type === 'partnership'), 'x'), 'beside')
+})
+test('every category has a colour', () => { for (const c of data.companies) assert.ok(GROUPS[c.group], c.group) })
+
+const has = (type, from, to) => data.links.some((l) => l.type === type && l.from === from && l.to === to)
+test('home page headlines agree with the links under them', () => {
+  const both = buildStory(atlas, 'both'), shared = both.columns[1][0].ids
+  assert.equal(both.title, `${shared.length} investors have backed both OpenAI and Anthropic`)
+  for (const id of shared) assert.ok(has('investment', id, 'openai') && has('investment', id, 'anthropic'), id)
+  const nvidia = buildStory(atlas, 'nvidia'), [deals, , rest] = nvidia.columns.map((c) => c[0].ids)
+  assert.match(nvidia.title, new RegExp(`funded ${deals.length + rest.length} companies, and has deals with ${deals.length} of`))
+  assert.equal(deals.length + rest.length, data.links.filter((l) => l.type === 'investment' && l.from === 'nvidia').length)
+  const china = buildStory(atlas, 'china'), labs = china.columns[1][0].ids
+  assert.match(china.title, /^Tencent has backed all \d+ of these Chinese AI labs$/)
+  for (const id of labs) assert.ok(has('investment', 'tencent', id), id)
+  assert.match(buildStory(atlas, 'map').text, /^\d+ of the \d+ investors/)
+})
+for (const { id } of STORIES) test(`the "${id}" picture is complete and nothing overlaps`, () => {
+  const story = buildStory(atlas, id), lead = leadQuote(atlas, evidence, story.lead)
+  assert.ok(lead?.item.quote.includes(story.lead.has), 'lead quote')
+  for (const l of story.lines) for (const x of l.links) assert.ok(x.evidence.length)
+  for (const [columns, width, narrow] of [[story.columns, 900, false], [story.narrow, 343, true]]) {
+    const v = layoutFlow({ columns, lines: story.lines }, width, narrow)
+    assert.equal(v.paths.length, story.lines.length)
+    for (const n of v.nodes) {
+      assert.ok(n.x >= 0 && n.x + n.w <= width && n.y >= 0 && n.y + n.h <= v.height, n.id)
+      for (const m of v.nodes) if (m !== n) assert.ok(n.x + n.w <= m.x || m.x + m.w <= n.x || n.y + n.h <= m.y || m.y + m.h <= n.y, `${n.id} / ${m.id}`)
+    }
+  }
+})
+test('valuations beside the picture are the latest ones and have a source', () => {
+  for (const { id } of STORIES) for (const x of worthOf(atlas, buildStory(atlas, id))) {
+    const all = data.series[x.company.id].valuation
+    assert.equal(x.date, all.map((v) => v.date).sort().at(-1), x.company.id)
+    assert.match(x.source, /^https?:/)
+  }
+})
+test('dots on a line move from the investor to the company it backed', () => {
+  const story = buildStory(atlas, 'map'), v = layoutFlow(story, 900, false), at = new Map(v.nodes.map((n) => [n.id, n.x]))
+  for (const p of v.paths.filter((p) => p.kind === 'money')) assert.equal(p.back, at.get(p.links[0].from) > at.get(p.links[0].to), p.key)
+})
+test('arms move but never stretch, leave the body or go off the page', () => {
+  for (const [rig, box] of [[single, { x: 0, y: 0, ...SIZE }], [world, WORLD]]) rig.rest.forEach((rest, arm) => { for (let time = 0; time < 40; time += 0.7) {
+    const line = rig.pose(arm, time)
+    assert.deepEqual([line[0].x, line[0].y], [rest[0].x, rest[0].y])
+    for (const p of line) assert.ok(p.x > box.x - 60 && p.x < box.x + box.w + 60 && p.y > -40 && p.y < box.h, `arm ${arm} at ${time}: ${p.x},${p.y}`)
+    assert.ok(Math.abs(line.at(-1).s - (rest.length - 2) * 6) < 1)
+  } })
+  assert.ok(poseBody(3).every((p) => p.r > 0))
+})
+test('every linked company sits on the arm of its category, and names never overlap', () => {
+  const linked = atlas.companies.filter((c) => c.degree)
+  const { labels, heads, seats } = layoutWorld(atlas, 1.33, (text, size) => text.length * size * 0.55)
+  assert.equal(seats.size, linked.length)
+  for (const c of linked) assert.equal(CATEGORIES[seats.get(c.id).arm].group, c.group)
+  CATEGORIES.forEach((c, arm) => assert.ok(labels.filter((l) => l.arm === arm).length >= 5, `${c.name} shows too few names`))
+  const all = [...heads, ...labels]
+  all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(!touch(a, b), `${a.name} overlaps ${b.name}`)))
+})
+test('each arm holds one linked company, on its own side, without crossing', () => {
+  for (const c of atlas.companies.filter((x) => x.degree)) {
+    const ids = [c.id, ...neighbours(atlas, c.id).map((n) => n.company.id)]
+    const seen = atlas.companies.filter((x) => x.degree && x !== c).slice(0, 60).concat(c).map((x, i) => ({ id: x.id, side: i % 2 ? 'left' : 'right', y: (i * 37) % 700 - 350 }))
+    const arms = choose(ids, seen), used = arms.filter(Boolean).map((a) => a.id)
+    assert.equal(new Set(used).size, used.length)
+    assert.ok(used.every((id) => ids.includes(id)) && used.includes(c.id))
+    for (const side of ['left', 'right']) {
+      const on = SIDES[side].map((i) => arms[i]).filter((a) => a?.onPage).map((a) => seen.find((s) => s.id === a.id && s.side === side))
+      assert.ok(on.every(Boolean))
+      on.slice(1).forEach((s, i) => assert.ok(s.y >= on[i].y))
+    }
+  }
+  HANDS.forEach(([x, y], arm) => { const line = stretch(arm, { x: 700, y: 300 }, 0.5, { x: 700 + x, y: 300 + y }, 2); assert.ok(line.every((p) => Number.isFinite(p.x + p.y + p.tx) && p.r > 0)) })
+})
+test('every quiz answer is proven by a source, and no wrong answer is right', () => {
+  const [both, nvidia, most] = quiz(atlas), funds = (a, b) => atlas.links.some((l) => l.type === 'investment' && l.from === a && l.to === b)
+  assert.ok(both.title.startsWith(`${buildStory(atlas, 'both').figure} investors`))
+  assert.ok(nvidia.title.includes(` ${buildStory(atlas, 'nvidia').figure} `))
+  assert.deepEqual(most.title.match(/\d+/g).slice(0, 2), buildStory(atlas, 'map').text.match(/\d+/g).slice(0, 2))
+  for (const r of [both, nvidia, most]) {
+    assert.equal(new Set([...r.right, ...r.wrong]).size, 8)
+    for (const id of r.right) for (const l of r.proof(id)) assert.ok(l.evidence.some((i) => evidence[i].cited.length || evidence[i].pageUrl), id)
+  }
+  for (const id of both.right) assert.ok(funds(id, 'openai') && funds(id, 'anthropic'), id)
+  for (const id of both.wrong) assert.ok(funds(id, 'openai') !== funds(id, 'anthropic'), id)
+  for (const id of nvidia.right) assert.ok(funds('nvidia', id), id)
+  for (const id of nvidia.wrong) assert.ok(atlas.byId.has(id) && !funds('nvidia', id), id)
+  const top = most.proof(most.right[0]).length
+  for (const id of most.wrong) assert.ok(most.proof(id).length < top, id)
 })

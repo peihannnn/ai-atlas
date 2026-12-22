@@ -110,10 +110,12 @@ const partners = new Map()
 for (const l of linked) for (const [a, b] of [[l.from, l.to], [l.to, l.from]]) partners.set(a, (partners.get(a) ?? new Set()).add(b))
 const nodes = [...partners.keys()].sort().map((id) => ({ id, degree: partners.get(id).size }))
 const radius = (d) => 3 + Math.sqrt(d) * 1.9
+// Each category has its own area of the map; links pull companies towards each other.
+const HOME = { 'Model labs': [0, 0], Investors: [-520, 60], 'Big tech': [380, -240], 'Chips & hardware': [560, 40], 'Cloud & data': [380, 300], Applications: [-40, 400], 'Robotics & vehicles': [-330, -370], 'Other AI': [40, -380] }
 forceSimulation(nodes)
-  .force('link', forceLink(linked.map((l) => ({ source: l.from, target: l.to }))).id((d) => d.id).distance(46).strength((l) => 0.5 / Math.min(l.source.degree, l.target.degree)))
-  .force('charge', forceManyBody().strength((d) => -60 - d.degree * 9))
-  .force('x', forceX().strength(0.05)).force('y', forceY().strength(0.075))
+  .force('link', forceLink(linked.map((l) => ({ source: l.from, target: l.to }))).id((d) => d.id).distance(46).strength((l) => 0.12 / Math.min(l.source.degree, l.target.degree)))
+  .force('charge', forceManyBody().strength((d) => -50 - d.degree * 5))
+  .force('x', forceX((d) => HOME[byId.get(d.id).group][0]).strength(0.22)).force('y', forceY((d) => HOME[byId.get(d.id).group][1]).strength(0.22))
   .force('collide', forceCollide((d) => radius(d.degree) + 5)).stop().tick(500)
 for (const n of nodes) Object.assign(byId.get(n.id), { x: Math.round(n.x), y: Math.round(n.y), degree: n.degree })
 

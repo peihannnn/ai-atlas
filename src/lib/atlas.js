@@ -9,6 +9,22 @@ export const LENSES = [
   { id: 'rival', name: 'Rivals and lawsuits', types: ['rival', 'legal'] },
 ]
 
+// Colour is never the only cue: every category also has an icon and a written name.
+export const GROUPS = {
+  'Model labs': '#b8432f', 'Big tech': '#2457a8', 'Chips & hardware': '#0b7f72', 'Cloud & data': '#4b8fc9',
+  Applications: '#c26a1b', 'Robotics & vehicles': '#6b8e23', Investors: '#7a4a8c', 'Other AI': '#77736a',
+}
+
+// The small marks next to names, one per category, on a 12 x 12 grid.
+export const SHAPES = { 'Model labs': 'M1 1h10v10H1z', 'Big tech': 'M6 0l6 11H0z', 'Chips & hardware': 'M6 0l6 6-6 6-6-6z', 'Cloud & data': 'M6 1a5 5 0 1 0 .01 0z', Investors: 'M6 0a6 6 0 1 0 .01 0zM6 3.500a2.500 2.500 0 1 1-.01 0z', Applications: 'M3 1h6l3 5-3 5H3L0 6z', 'Robotics & vehicles': 'M0 1h12L6 12z', 'Other AI': 'M4 0h4v4h4v4H8v4H4V8H0V4h4z' }
+
+// Which side of a company's page a link belongs on.
+const TWO_WAY = new Set(['partnership', 'rival', 'legal'])
+export const sideOf = (link, id) => (TWO_WAY.has(link.type) ? 'beside' : link.to === id ? 'in' : 'out')
+
+const KIND = { investment: 'Investment', acquisition: 'Acquisition', ownership: 'Ownership', supply: 'Chips and cloud', people: 'Shared people', partnership: 'Partnership', rival: 'Rivals', legal: 'Lawsuit' }
+export const kindOf = (link) => KIND[link.type]
+
 // A plain sentence for each kind of link, read from one company to the other.
 const SAYS = {
   investment: (a, b) => `${a} invested in ${b}`,
@@ -99,4 +115,20 @@ export function money(v) {
   if (v >= 1e12) return `$${+(v / 1e12).toFixed(2)}T`
   if (v >= 1e9) return `$${+(v / 1e9).toFixed(1)}B`
   return `$${Math.round(v / 1e6)}M`
+}
+
+// Companies that invested in the most others.
+export function topInvestors(atlas, limit = 15) {
+  const n = new Map()
+  for (const l of atlas.links) if (l.type === 'investment') n.set(l.from, (n.get(l.from) ?? 0) + 1)
+  return [...n].map(([id, value]) => ({ company: atlas.byId.get(id), value })).sort((a, b) => b.value - a.value || a.company.name.localeCompare(b.company.name)).slice(0, limit)
+}
+
+// One company in brief: how many links of each kind, and one good example.
+export function summary(atlas, evidence, id) {
+  const list = neighbours(atlas, id), company = atlas.byId.get(id)
+  const best = (l) => l.evidence.map((i) => evidence[i]).toSorted((a, b) => !!b.quote - !!a.quote || evidenceDate(b) - evidenceDate(a))[0]
+  const ties = list.flatMap((n) => n.links.map((link) => ({ link, other: n.company, item: best(link) })))
+  const funds = list.filter((n) => n.links.some((l) => l.type === 'investment')).length
+  return { company, funds, other: list.length - funds, tie: ties.find((t) => t.item.quote && t.item.cited.length) ?? ties[0] }
 }

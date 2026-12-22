@@ -6,11 +6,11 @@
   import { finish, trace } from './lib/octopus.js'
   import Quote from './Quote.svelte'
   import Trend from './Trend.svelte'
-  let { atlas, company, evidence } = $props()
+  let { atlas, company, evidence, section } = $props()
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const TITLES = { in: 'Flowing in', out: 'Reaching out', beside: 'Side by side' }
-  const NOTES = { in: 'Investors, owners, suppliers and former employers', out: 'What it funds, buys and supplies, and where its people went', beside: 'Partners, rivals and lawsuits' }
-  let shown = $state({ in: 8, out: 8, beside: 8 }), hover = $state(null)
+  const TITLES = { investors: 'Investors', in: 'Flowing in', out: 'Reaching out', beside: 'Side by side' }
+  const NOTES = { investors: 'Who put money in. A stake is not control', in: 'Owners, suppliers and former employers', out: 'What it funds, buys and supplies, and where its people went', beside: 'Partners, rivals and lawsuits' }
+  let shown = $state({ investors: 8, in: 8, out: 8, beside: 8 }), hover = $state(null)
   const mine = $derived(atlas.linksOf.get(company.id))
   const sides = $derived(Object.keys(TITLES).map((id) => ({ id, list: neighbours(atlas, company.id, mine.filter((l) => sideOf(l, company.id) === id)) })).filter((s) => s.list.length))
   const best = (l) => l.evidence.map((i) => evidence[i]).toSorted((a, b) => !!b.quote - !!a.quote || evidenceDate(b) - evidenceDate(a))
@@ -60,9 +60,16 @@
     const watch = new ResizeObserver(measure)
     watch.observe(page); measure()
     addEventListener('scroll', wake, { passive: true }); addEventListener('pointermove', point)
-    $effect(() => { void [hover, shown.in, shown.out, shown.beside]; wake() })
+    $effect(() => { void [hover, shown.investors, shown.in, shown.out, shown.beside]; wake() })
     return () => { cancelAnimationFrame(frame); frame = 1; watch.disconnect(); removeEventListener('scroll', wake); removeEventListener('pointermove', point); pen.end() }
   }
+  // A link to one section opens all of it, once the page has settled at the top.
+  $effect(() => {
+    if (!Object.hasOwn(TITLES, section ?? '')) return
+    shown[section] = Infinity
+    const frame = requestAnimationFrame(() => document.getElementById(`side-${section}`)?.scrollIntoView())
+    return () => cancelAnimationFrame(frame)
+  })
   // Number every stop on the arm, so pointing at one can bend it.
   const rows = $derived.by(() => { let n = 0; return sides.map((s) => ({ ...s, knot: n++, items: s.list.slice(0, shown[s.id]).map((x, i) => ({ ...x, stop: n++, right: i % 2 === 1 })) })) })
 </script>
@@ -121,7 +128,7 @@
   .tally { max-width: 11ch; margin-left: auto; margin-top: 60px; font-size: 18px; color: var(--muted); }
   .tally b { display: block; font-size: 84px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
   .trail { display: flex; flex-direction: column; }
-  .knot { align-self: center; margin: 70px 0 46px; padding: 11px 22px 13px; border: 1px solid var(--ink); background: var(--paper); text-align: center; }
+  .knot { scroll-margin-top: calc(var(--bar) + 28px); align-self: center; margin: 70px 0 46px; padding: 11px 22px 13px; border: 1px solid var(--ink); background: var(--paper); text-align: center; }
   .knot h2 { font-size: 30px; }
   .knot b { font-weight: 400; color: var(--muted); }
   .knot p { font-size: 14px; color: var(--muted); }
@@ -145,7 +152,7 @@
     .figures { margin-top: 26px; }
     .tally { margin: 0; max-width: none; }
     .tally b { font-size: 54px; }
-    .knot { align-self: stretch; margin: 46px 0 28px; text-align: left; }
+    .knot { scroll-margin-top: 132px; align-self: stretch; margin: 46px 0 28px; text-align: left; }
     article, article.right { width: 100%; align-self: auto; text-align: left; }
     article.left { text-align: left; }
     article + article { margin-top: 6px; }

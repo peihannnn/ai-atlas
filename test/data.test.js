@@ -6,7 +6,8 @@ import { STORIES, quiz, buildStory, leadQuote, worthOf } from '../src/lib/storie
 import { layoutFlow } from '../src/lib/flow.js'
 import { SIZE, poseBody, single } from '../src/lib/octopus.js'
 import { HANDS, SIDES, choose, stretch } from '../src/lib/grab.js'
-import { CATEGORIES, WORLD, layoutWorld, touch, world } from '../src/lib/world.js'
+import { CATEGORIES, WORLD, layoutWorld, shortName, touch, world } from '../src/lib/world.js'
+import { LABELS, PAIRS, PICKS, backersOf, connected, landscape, proofOf, proofs, sharedBackers, sheets } from '../src/lib/journey.js'
 import { GROUPS, buildAtlas, findPath, markNames, neighbours, search, sideOf, visibleLinks } from '../src/lib/atlas.js'
 const read = (f) => JSON.parse(readFileSync(new URL(`../public/data/${f}`, import.meta.url)))
 const data = read('atlas.json'), evidence = read('evidence.json'), atlas = buildAtlas(data)
@@ -55,7 +56,7 @@ test('search, filters and highlighting', () => {
 })
 test('each link goes on one side of a company page', () => {
   const l = data.links.find((l) => l.type === 'investment' && l.from === 'amazon' && l.to === 'anthropic')
-  assert.deepEqual([sideOf(l, 'anthropic'), sideOf(l, 'amazon')], ['in', 'out'])
+  assert.deepEqual([sideOf(l, 'anthropic'), sideOf(l, 'amazon')], ['investors', 'out'])
   assert.equal(sideOf(data.links.find((l) => l.type === 'partnership'), 'x'), 'beside')
 })
 test('every category has a colour', () => { for (const c of data.companies) assert.ok(GROUPS[c.group], c.group) })
@@ -145,4 +146,46 @@ test('every quiz answer is proven by a source, and no wrong answer is right', ()
   for (const id of nvidia.wrong) assert.ok(atlas.byId.has(id) && !funds('nvidia', id), id)
   const top = most.proof(most.right[0]).length
   for (const id of most.wrong) assert.ok(most.proof(id).length < top, id)
+})
+
+test('every link has a source, and the chosen pairs connect with quoted proof', () => {
+  const all = connected(atlas)
+  assert.ok(all.size > 290)
+  for (const id of all) for (const n of neighbours(atlas, id)) assert.ok(all.has(n.company.id))
+  for (const l of atlas.links) assert.ok(l.evidence.every((i) => evidence[i].cited.length || evidence[i].pageUrl), `${l.from} ${l.to}`)
+  for (const [a, b] of PAIRS) {
+    const path = findPath(atlas, a, b)
+    assert.ok(path.length >= 2 && path.length <= 4, `${a} ${b} ${path.length}`)
+    for (const s of path) { const best = proofs(atlas, evidence, s.from, s.to)[0].item; assert.ok(best.quote && (best.cited.length || best.pageUrl), `${s.from} ${s.to}`) }
+  }
+})
+
+test('the arms hold every linked company, readable and apart', () => {
+  for (const unit of [0.8, 1, 1.35, 1.6]) for (const id of ['anthropic', 'openai', 'nvidia', 'boyu-capital', 'tencent', 'microsoft']) {
+    const all = sheets(atlas, id, 'mistral-ai', unit), names = all.flat().map((s) => s.id)
+    assert.deepEqual(names.toSorted(), neighbours(atlas, id).map((n) => n.company.id).toSorted(), `${id} at ${unit}`)
+    if (names.includes('mistral-ai')) assert.ok(all[0].some((s) => s.id === 'mistral-ai'))
+    for (const spots of all) for (const [i, a] of spots.entries()) for (const b of spots.slice(i + 1)) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} ${b.id} at ${unit}`)
+  }
+  for (const p of landscape(atlas).values()) assert.ok(p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1)
+})
+
+test('the landing page can answer its question for every company it names', () => {
+  assert.equal(PICKS.length, 8)
+  assert.deepEqual(LABELS, PICKS.map((id) => shortName(atlas.byId.get(id))))
+  for (const id of PICKS) assert.ok(data.links.filter((l) => l.type === 'investment' && l.to === id).length >= 5, id)
+})
+
+test('"See all" leads to exactly the investors the landing page counted', () => {
+  for (const id of PICKS) {
+    const listed = neighbours(atlas, id, atlas.linksOf.get(id).filter((l) => sideOf(l, id) === 'investors')).map((n) => n.company.id)
+    assert.deepEqual(listed.toSorted(), backersOf(atlas, id).map((b) => b.id).toSorted(), id)
+  }
+})
+
+test('the landing page can show a source for every investor, and counts the shared ones right', () => {
+  for (const id of PICKS) for (const b of backersOf(atlas, id)) { const p = proofOf(evidence, b.link); assert.ok((p.quote || p.note) && p.sources.length && p.sources.every((s) => s.text && s.url.startsWith('http')), `${b.id} > ${id}`) }
+  const count = (from) => PICKS.filter((to) => data.links.some((l) => l.type === 'investment' && l.from === from && l.to === to)).length
+  const most = Math.max(...data.companies.map((c) => count(c.id)))
+  assert.deepEqual(sharedBackers(atlas).map((b) => b.id).sort(), data.companies.map((c) => c.id).filter((id) => count(id) === most).sort())
 })

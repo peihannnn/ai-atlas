@@ -26,7 +26,10 @@ svg { display: block; }
 header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 28px; height: var(--bar); padding: 0 32px; background: var(--paper); border-bottom: 1px solid var(--rule); }
 header.inset { padding-inline: max(32px, calc((100vw - 1440px) / 2 + 32px)); }
 header .picker { margin-left: auto; width: 260px; }
+header .tagline { font-size: 15px; color: var(--muted); }
+@media (max-width: 699px), (max-width: 899px) and (orientation: portrait) { header .tagline { display: none; } }
 header nav { display: flex; gap: 22px; }
+header nav.alone { margin-left: auto; }
 header nav a { padding: 10px 0; font-size: 15px; color: var(--muted); text-decoration: none; }
 header nav a:hover, header nav a[aria-current] { color: var(--ink); }
 header nav a[aria-current] { font-weight: 600; }

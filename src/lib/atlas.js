@@ -20,7 +20,7 @@ export const SHAPES = { 'Model labs': 'M1 1h10v10H1z', 'Big tech': 'M6 0l6 11H0z
 
 // Which side of a company's page a link belongs on.
 const TWO_WAY = new Set(['partnership', 'rival', 'legal'])
-export const sideOf = (link, id) => (TWO_WAY.has(link.type) ? 'beside' : link.to === id ? 'in' : 'out')
+export const sideOf = (link, id) => (TWO_WAY.has(link.type) ? 'beside' : link.to !== id ? 'out' : link.type === 'investment' ? 'investors' : 'in')
 
 const KIND = { investment: 'Investment', acquisition: 'Acquisition', ownership: 'Ownership', supply: 'Chips and cloud', people: 'Shared people', partnership: 'Partnership', rival: 'Rivals', legal: 'Lawsuit' }
 export const kindOf = (link) => KIND[link.type]

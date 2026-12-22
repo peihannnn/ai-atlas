@@ -1,0 +1,199 @@
+from,to,type,role,round,date,amount,status,source
+amazon,openai,funding,Anchor investor,Funding round closed March 2026,2026-03-31,$50B (partly conditional),confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/
+nvidia,openai,funding,Anchor investor,Funding round closed March 2026,2026-03-31,$30B,confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/
+softbank,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,$30B,confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/
+andreessen-horowitz,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+d-e-shaw-ventures,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+mgx,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+tpg,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+t-rowe-price,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+microsoft,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+altimeter,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+appaloosa,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+ark-invest,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+blackrock,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+blackstone,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+coatue,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+d1-capital-partners,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+dragoneer,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+fidelity,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+goanna-capital,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+insight-partners,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+the-paragon-group,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+sands-capital,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+sequoia-capital,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+sound-ventures,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+temasek,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+thrive-capital,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+uc-investments,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+winslow-capital,openai,funding,Participant,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
+altimeter,anthropic,funding,Lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+dragoneer,anthropic,funding,Lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+greenoaks,anthropic,funding,Lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+sequoia-capital,anthropic,funding,Lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+capital-group,anthropic,funding,Co-lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+coatue,anthropic,funding,Co-lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+d1-capital-partners,anthropic,funding,Co-lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+gic,anthropic,funding,Co-lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+iconiq,anthropic,funding,Co-lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+xn,anthropic,funding,Co-lead,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+amp-pbc,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+baillie-gifford,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+blackstone,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+brookfield,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+d-e-shaw-ventures,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+dst-global,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+fidelity,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+general-catalyst,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+insight-partners,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+jane-street,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+lightspeed,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+mgx,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+nttvc,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+nx1-capital,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+situational-awareness-lp,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+t-rowe-price,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+temasek,anthropic,funding,Participant,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+micron,anthropic,funding,Strategic partner,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+samsung,anthropic,funding,Strategic partner,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+sk-hynix,anthropic,funding,Strategic partner,Series H,2026-05-28,,confirmed,https://www.anthropic.com/news/series-h
+amazon,anthropic,funding,Prior commitment,Series H,2026-05-28,$5B,confirmed,https://www.anthropic.com/news/series-h
+google,anthropic,funding,Prior commitment,Series H,2026-05-28,$10B,confirmed,https://news.crunchbase.com/ai/anthropic-nears-1t-valuation-65b-seriesh/
+gic,anthropic,funding,Lead,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+coatue,anthropic,funding,Lead,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+d-e-shaw-ventures,anthropic,funding,Co-lead,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+dragoneer,anthropic,funding,Co-lead,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+founders-fund,anthropic,funding,Co-lead,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+iconiq,anthropic,funding,Co-lead,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+mgx,anthropic,funding,Co-lead,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+microsoft,anthropic,funding,Prior commitment,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+nvidia,anthropic,funding,Prior commitment,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+accel,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+addition,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+alpha-wave-global,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+altimeter,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+amp-pbc,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+appaloosa,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+baillie-gifford,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+bessemer-venture-partners,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+blackrock,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+blackstone,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+d1-capital-partners,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+fidelity,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+general-catalyst,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+greenoaks,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+goldman-sachs-alternatives,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+insight-partners,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+jane-street,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+jpmorganchase,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+lightspeed,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+menlo-ventures,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+morgan-stanley-investment-management,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+nx1-capital,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+qatar-investment-authority,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+sands-capital,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+sequoia-capital,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+temasek,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+towerbrook,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+tpg,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+whale-rock-capital,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+xn,anthropic,funding,Participant,Series G,2026-02-12,,confirmed,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+fidelity,xai,funding,Participant,January 2026 round,2026-01,,confirmed,https://keyt.com/news/money-and-business/cnn-business-consumer/2026/02/02/spacex-is-acquiring-xai/
+qatar-investment-authority,xai,funding,Participant,January 2026 round,2026-01,,confirmed,https://keyt.com/news/money-and-business/cnn-business-consumer/2026/02/02/spacex-is-acquiring-xai/
+nvidia,perplexity,funding,Backer,December 2026 round,2026-12-14,,reported,https://theaiinsider.tech/2026/12/15/perplexity-reaches-35b-valuation-with-nvidia-backing/
+accel,perplexity,funding,Backer,Earlier rounds,,,reported,https://sacra.com/c/perplexity
+ivp,perplexity,funding,Backer,Earlier rounds,,,reported,https://sacra.com/c/perplexity
+softbank,perplexity,funding,Backer,Earlier rounds,,,reported,https://sacra.com/c/perplexity
+jeff-bezos,perplexity,funding,Backer,Earlier rounds,,,reported,https://sacra.com/c/perplexity
+samsung,mistral,funding,Lead,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+scaleup-europe-fund-eqt,mistral,funding,Co-lead,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+psg-equity,mistral,funding,Co-lead,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+advent,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+blackrock,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+grand-duchy-of-luxembourg,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+andreessen-horowitz,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+asml,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+belfius,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+bnp-paribas-cib,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+bpifrance,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+carmignac,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+dst-global,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+eurazeo,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+general-catalyst,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+headline,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+hillspire,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+index-ventures,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+korelya-capital,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+lightspeed,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+nvidia,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+phoenix-court,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+salesforce-ventures,mistral,funding,Participant,Series D,2026-09-08,,confirmed,https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/
+asml,mistral,funding,Lead,Series C,2025-09-09,,confirmed,https://mistral.ai/news/mistral-ai-raises-1-7-b-to-accelerate-technological-progress-with-ai
+dst-global,mistral,funding,Participant,Series C,2025-09-09,,confirmed,https://mistral.ai/news/mistral-ai-raises-1-7-b-to-accelerate-technological-progress-with-ai
+andreessen-horowitz,mistral,funding,Participant,Series C,2025-09-09,,confirmed,https://mistral.ai/news/mistral-ai-raises-1-7-b-to-accelerate-technological-progress-with-ai
+bpifrance,mistral,funding,Participant,Series C,2025-09-09,,confirmed,https://mistral.ai/news/mistral-ai-raises-1-7-b-to-accelerate-technological-progress-with-ai
+general-catalyst,mistral,funding,Participant,Series C,2025-09-09,,confirmed,https://mistral.ai/news/mistral-ai-raises-1-7-b-to-accelerate-technological-progress-with-ai
+index-ventures,mistral,funding,Participant,Series C,2025-09-09,,confirmed,https://mistral.ai/news/mistral-ai-raises-1-7-b-to-accelerate-technological-progress-with-ai
+lightspeed,mistral,funding,Participant,Series C,2025-09-09,,confirmed,https://mistral.ai/news/mistral-ai-raises-1-7-b-to-accelerate-technological-progress-with-ai
+nvidia,mistral,funding,Participant,Series C,2025-09-09,,confirmed,https://mistral.ai/news/mistral-ai-raises-1-7-b-to-accelerate-technological-progress-with-ai
+national-ai-industry-investment-fund,moonshot,funding,Among the leads,July 2026 round,2026-07-29,,reported,https://dealroom.co/news/141770-moonshot-ai-hits-35b-valuation-on-3-5b-raise-eyes-50b-ahead-of-ipo/
+meituan,moonshot,funding,Lead (via Long-Z),May 2026 round,2026-05-07,,confirmed,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+tsinghua-capital,moonshot,funding,Participant,May 2026 round,2026-05-07,,confirmed,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+china-mobile,moonshot,funding,Participant,May 2026 round,2026-05-07,,confirmed,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+cpe-yuanfeng,moonshot,funding,Participant,May 2026 round,2026-05-07,,confirmed,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+hongshan,moonshot,funding,Backer,Earlier rounds,,,reported,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+zhenfund,moonshot,funding,Backer,Earlier rounds,,,reported,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+5y-capital,moonshot,funding,Backer,Earlier rounds,,,reported,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+idg-capital,moonshot,funding,Lead,Series C,2026-01-05,$150M,reported,https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/05/chinas-moonshot-ai-raises-us500-million-in-latest-funding-round-report
+alibaba,moonshot,funding,Participant,Series C,2026-01-05,,reported,https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/05/chinas-moonshot-ai-raises-us500-million-in-latest-funding-round-report
+tencent,moonshot,funding,Participant,Series C,2026-01-05,,reported,https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/05/chinas-moonshot-ai-raises-us500-million-in-latest-funding-round-report
+liang-wenfeng,deepseek,funding,Founder,First outside round,2026-06-16,CNY 20B,reported,https://www.trendforce.com/news/2026/06/17/news-deepseek-completes-first-funding-round-raises-over-cny-50-billion-at-valuation-above-cny-330-billion/
+tencent,deepseek,funding,Participant,First outside round,2026-06-16,CNY 10B,reported,https://www.trendforce.com/news/2026/06/17/news-deepseek-completes-first-funding-round-raises-over-cny-50-billion-at-valuation-above-cny-330-billion/
+catl,deepseek,funding,Participant,First outside round,2026-06-16,CNY 5B,reported,https://www.trendforce.com/news/2026/06/17/news-deepseek-completes-first-funding-round-raises-over-cny-50-billion-at-valuation-above-cny-330-billion/
+jd-com,deepseek,funding,Participant,First outside round,2026-06-16,CNY 3B,reported,https://www.trendforce.com/news/2026/06/17/news-deepseek-completes-first-funding-round-raises-over-cny-50-billion-at-valuation-above-cny-330-billion/
+netease,deepseek,funding,Participant,First outside round,2026-06-16,CNY 3B,reported,https://www.trendforce.com/news/2026/06/17/news-deepseek-completes-first-funding-round-raises-over-cny-50-billion-at-valuation-above-cny-330-billion/
+idg-capital,deepseek,funding,Participant,First outside round,2026-06-16,CNY 3B,reported,https://www.trendforce.com/news/2026/06/17/news-deepseek-completes-first-funding-round-raises-over-cny-50-billion-at-valuation-above-cny-330-billion/
+national-ai-industry-investment-fund,deepseek,funding,Participant,First outside round,2026-06-16,CNY 1B,reported,https://www.trendforce.com/news/2026/06/17/news-deepseek-completes-first-funding-round-raises-over-cny-50-billion-at-valuation-above-cny-330-billion/
+meituan,zhipu,funding,Backer,Before the IPO,,,reported,https://finance.yahoo.com/news/chinas-zhipu-ai-launches-us-093000355.html
+alibaba,zhipu,funding,Backer,Before the IPO,,,reported,https://finance.yahoo.com/news/chinas-zhipu-ai-launches-us-093000355.html
+tencent,zhipu,funding,Backer,Before the IPO,,,reported,https://finance.yahoo.com/news/chinas-zhipu-ai-launches-us-093000355.html
+xiaomi,zhipu,funding,Backer,Before the IPO,,,reported,https://finance.yahoo.com/news/chinas-zhipu-ai-launches-us-093000355.html
+jsc-international-investment-fund,zhipu,funding,Cornerstone investor,Hong Kong IPO,2026-01-08,,confirmed,https://finance.yahoo.com/news/chinese-tech-companies-led-zhipu-021243394.html
+jinyi-capital,zhipu,funding,Cornerstone investor,Hong Kong IPO,2026-01-08,,confirmed,https://finance.yahoo.com/news/chinese-tech-companies-led-zhipu-021243394.html
+aspex,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+eastspring,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+mirae-asset,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+abu-dhabi-investment-authority,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+alibaba,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+e-fund-management,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+boyu-capital,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://finance.yahoo.com/news/minimaxs-hong-kong-ipo-set-093000480.html
+idg-capital,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://finance.yahoo.com/news/minimaxs-hong-kong-ipo-set-093000480.html
+perseverance-asset-management,minimax,funding,Cornerstone investor,Hong Kong IPO,2026-01-09,,confirmed,https://finance.yahoo.com/news/minimaxs-hong-kong-ipo-set-093000480.html
+mihoyo,minimax,funding,Angel investor,Before the IPO,,,reported,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+tencent,minimax,funding,Backer,Before the IPO,,,reported,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+alibaba,minimax,funding,Backer,Before the IPO,,,reported,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+idg-capital,minimax,funding,Backer,Before the IPO,,,reported,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+zhenfund,minimax,funding,Backer,Before the IPO,,,reported,https://technode.com/2026/01/09/mihoyo-backed-ai-firm-minimax-jumps-on-hong-kong-debut-market-value-tops-11-5-billion/
+hillhouse,minimax,funding,Backer,Before the IPO,,,reported,https://finance.yahoo.com/news/minimaxs-hong-kong-ipo-set-093000480.html
+hongshan,minimax,funding,Backer,Before the IPO,,,reported,https://finance.yahoo.com/news/minimaxs-hong-kong-ipo-set-093000480.html
+pacific-century-group,minimax,funding,Backer,Before the IPO,,,reported,https://finance.yahoo.com/news/minimaxs-hong-kong-ipo-set-093000480.html
+shanghai-sdic-leading-fund,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+china-life-private-equity,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+pudong-venture-capital,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+xuhui-capital,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+wuxi-liangxi-fund,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+xiamen-itg-group,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+huaqin-technology,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+tencent,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+qiming-venture-partners,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+5y-capital,stepfun,funding,Participant,Series B+,2026-01-26,,confirmed,https://technode.com/2026/01/26/shanghai-ai-unicorn-stepfun-raises-over-718-million-in-b-round/
+spacex,xai,acquisition,SpaceX acquired xAI,,2026-02-02,,confirmed,https://keyt.com/news/money-and-business/cnn-business-consumer/2026/02/02/spacex-is-acquiring-xai/
+openai,anthropic,people,Former OpenAI leaders formed Anthropic in 2021,,2021,,confirmed,https://www.clickondetroit.com/business/2026/05/28/anthropic-vaults-to-a-965-billion-valuation-with-new-funding-as-claude-demand-surges/
+openai,anthropic,rival,AP calls OpenAI the chief rival of Anthropic,,,,confirmed,https://www.clickondetroit.com/business/2026/05/28/anthropic-vaults-to-a-965-billion-valuation-with-new-funding-as-claude-demand-surges/
+minimax,zhipu,rival,Bloomberg calls them close rivals,,,,confirmed,https://www.thestar.com.my/business/business-news/2026/01/01/alibaba-abu-dhabi-back-ai-startup-minimaxs-ipo
+moonshot,minimax,rival,Named as major competitors,,,,confirmed,https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/05/chinas-moonshot-ai-raises-us500-million-in-latest-funding-round-report
+moonshot,zhipu,rival,Named as major competitors,,,,confirmed,https://www.thestar.com.my/aseanplus/aseanplus-news/2026/01/05/chinas-moonshot-ai-raises-us500-million-in-latest-funding-round-report
+openai,zhipu,rival,OpenAI singled out Zhipu as a fast-rising rival,,2025-06,,confirmed,https://finance.yahoo.com/news/chinese-tech-companies-led-zhipu-021243394.html
+perplexity,openai,rival,Compete for AI search and chat users,,,,confirmed,https://sacra.com/c/perplexity
+moonshot,openai,rival,Kimi competes with ChatGPT,,,,confirmed,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+moonshot,anthropic,rival,Kimi competes with Claude,,,,confirmed,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets

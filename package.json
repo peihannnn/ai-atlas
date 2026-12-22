@@ -1,22 +1,21 @@
 {
   "name": "ai-atlas",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "validate": "node scripts/validate.js",
+    "collect": "node pipeline/1-collect.mjs",
+    "extract": "node pipeline/2-extract.mjs && node pipeline/3-build.mjs",
     "test": "node --test",
-    "build": "npm run validate && vite build",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "d3-dsv": "^3.0.2",
+    "d3-force": "^3.0.1",
     "svelte": "^5.63.0",
     "vite": "^8.4.5"
-  },
-  "dependencies": {
-    "d3-dsv": "^3.0.2",
-    "d3-force": "^3.0.1"
   }
 }

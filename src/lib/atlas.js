@@ -1,104 +1,102 @@
-// Turns the three CSV tables into lookups. No browser code here, so the
-// validator and the tests can use the same functions as the site.
-import { csvParse } from 'd3-dsv'
+// Lookups over the generated database. No browser code, so tests can use it.
+export const LENSES = [
+  { id: 'all', name: 'All links', types: null },
+  { id: 'money', name: 'Investment', types: ['investment'] },
+  { id: 'owner', name: 'Acquisitions', types: ['acquisition', 'ownership'] },
+  { id: 'partner', name: 'Partnerships', types: ['partnership'] },
+  { id: 'supply', name: 'Chips and cloud', types: ['supply'] },
+  { id: 'people', name: 'Shared people', types: ['people'] },
+  { id: 'rival', name: 'Rivals and lawsuits', types: ['rival', 'legal'] },
+]
 
-export const TIE_TYPES = ['funding', 'acquisition', 'people', 'rival']
-export const STATUSES = ['confirmed', 'reported']
-
-export function buildAtlas({ companiesCsv, fundersCsv, tiesCsv }) {
-  const companies = csvParse(companiesCsv).map((c) => ({ ...c, kind: 'company' }))
-  const funders = csvParse(fundersCsv).map((f) => ({ ...f, kind: 'funder' }))
-  const ties = csvParse(tiesCsv)
-  return { companies, funders, ties, byId: new Map([...companies, ...funders].map((n) => [n.id, n])) }
+// A plain sentence for each kind of link, read from one company to the other.
+const SAYS = {
+  investment: (a, b) => `${a} invested in ${b}`,
+  acquisition: (a, b) => `${a} acquired or agreed to acquire ${b}`,
+  ownership: (a, b) => `${b} is, or was, part of ${a}`,
+  supply: (a, b) => `${a} supplies technology to ${b}`,
+  people: (a, b) => `People from ${a} founded or joined ${b}`,
+  partnership: (a, b) => `${a} and ${b} work together`,
+  rival: (a, b) => `${a} and ${b} compete`,
+  legal: (a, b) => `${a} and ${b} have been in a legal dispute`,
 }
 
-// "Who funds this company?" One entry per funder, with every round it joined.
-export function fundedBy(atlas, companyId) {
-  return groupFunding(atlas, (t) => t.to === companyId, (t) => t.from)
+export function buildAtlas({ stats, companies, links, series, rounds }) {
+  const byId = new Map(companies.map((c) => [c.id, c]))
+  const linksOf = new Map(companies.map((c) => [c.id, []]))
+  for (const l of links) { linksOf.get(l.from).push(l); linksOf.get(l.to).push(l) }
+  return { stats, companies, links, series, rounds, byId, linksOf }
 }
 
-// "What does this funder back?" The same question from the other end.
-export function backs(atlas, funderId) {
-  return groupFunding(atlas, (t) => t.from === funderId, (t) => t.to)
+export const otherEnd = (link, id) => (link.from === id ? link.to : link.from)
+export const describe = (atlas, l) => SAYS[l.type](atlas.byId.get(l.from).name, atlas.byId.get(l.to).name)
+
+export function visibleLinks(atlas, { lens = 'all', region = 'All' } = {}) {
+  const types = LENSES.find((l) => l.id === lens)?.types
+  const inRegion = (id) => region === 'All' || atlas.byId.get(id).region === region
+  return atlas.links.filter((l) => (!types || types.includes(l.type)) && (inRegion(l.from) || inRegion(l.to)))
 }
 
-function groupFunding(atlas, matches, otherEnd) {
+// One company's links, grouped by the company at the other end, strongest first.
+export function neighbours(atlas, id, links = atlas.linksOf.get(id)) {
   const groups = new Map()
-  for (const tie of atlas.ties) {
-    if (tie.type !== 'funding' || !matches(tie)) continue
-    const id = otherEnd(tie)
-    if (!groups.has(id)) groups.set(id, { node: atlas.byId.get(id), ties: [] })
-    groups.get(id).ties.push(tie)
+  for (const l of links) {
+    if (l.from !== id && l.to !== id) continue
+    const other = otherEnd(l, id)
+    if (!groups.has(other)) groups.set(other, { company: atlas.byId.get(other), links: [], count: 0 })
+    const g = groups.get(other)
+    g.links.push(l)
+    g.count += l.evidence.length
   }
-  return [...groups.values()]
+  return [...groups.values()].sort((a, b) => b.count - a.count || b.company.degree - a.company.degree || a.company.name.localeCompare(b.company.name))
 }
 
-export function otherTies(atlas, id) {
-  return atlas.ties.filter((t) => t.type !== 'funding' && (t.from === id || t.to === id))
+// The shortest chain between two companies. Between equally short chains it
+// prefers links with more evidence.
+export function findPath(atlas, start, end) {
+  if (start === end || !atlas.byId.has(start) || !atlas.byId.has(end)) return null
+  const best = new Map([[start, { cost: 0, via: null }]])
+  const open = new Set([start])
+  while (open.size) {
+    const id = [...open].reduce((a, b) => (best.get(a).cost <= best.get(b).cost ? a : b))
+    open.delete(id)
+    if (id === end) break
+    for (const n of neighbours(atlas, id)) {
+      const cost = best.get(id).cost + 1 + 0.1 / n.count
+      if (cost < (best.get(n.company.id)?.cost ?? Infinity)) { best.set(n.company.id, { cost, via: { id, links: n.links } }); open.add(n.company.id) }
+    }
+  }
+  if (!best.has(end)) return null
+  const steps = []
+  for (let id = end; id !== start; id = best.get(id).via.id) steps.unshift({ from: best.get(id).via.id, to: id, links: best.get(id).via.links })
+  return steps
 }
 
-// Funders ranked by how many different companies they back.
-export function rankFunders(atlas) {
-  return atlas.funders
-    .map((funder) => ({ funder, companies: backs(atlas, funder.id).map((b) => b.node) }))
-    .filter((r) => r.companies.length > 0)
-    .sort((a, b) => b.companies.length - a.companies.length || a.funder.name.localeCompare(b.funder.name))
+export function search(atlas, query, limit = 8) {
+  const q = query.trim().toLowerCase()
+  if (!q) return []
+  const score = (c) => {
+    const names = [c.name, ...c.names].map((n) => n.toLowerCase())
+    return names.some((n) => n === q) ? 3 : names.some((n) => n.startsWith(q)) ? 2 : names.some((n) => n.includes(q)) ? 1 : 0
+  }
+  return atlas.companies.map((c) => [score(c), c]).filter(([s]) => s).sort((a, b) => b[0] - a[0] || b[1].degree - a[1].degree).slice(0, limit).map(([, c]) => c)
 }
 
-// The nodes and lines to draw. Several rounds between one pair become one line.
-export function graphFor(atlas, { region = 'All', types = TIE_TYPES, sharedOnly = true, keep = null } = {}) {
-  const companyIds = new Set(
-    atlas.companies.filter((c) => region === 'All' || c.region === region).map((c) => c.id),
-  )
-  const shared = new Set(rankFunders(atlas).filter((r) => r.companies.length > 1).map((r) => r.funder.id))
-  const links = new Map()
-  for (const t of atlas.ties) {
-    if (!types.includes(t.type) || !companyIds.has(t.to)) continue
-    const fromCompany = atlas.byId.get(t.from).kind === 'company'
-    if (fromCompany && !companyIds.has(t.from)) continue
-    const touchesKept = keep && (t.from === keep || t.to === keep)
-    if (t.type === 'funding' && sharedOnly && !shared.has(t.from) && !touchesKept) continue
-    links.set(`${t.from}|${t.to}|${t.type}`, { source: t.from, target: t.to, type: t.type })
-  }
-  // Name the funders that matter in this view; the rest are drawn as dots.
-  const named = new Set(shared)
-  for (const l of links.values()) {
-    if (l.type !== 'funding' || l.source === keep || l.target === keep) named.add(l.source).add(l.target)
-  }
-  const ids = new Set(companyIds)
-  for (const l of links.values()) ids.add(l.source).add(l.target)
-  return {
-    nodes: [...ids].map((id) => ({ ...atlas.byId.get(id), named: named.has(id) })),
-    links: [...links.values()],
-  }
+// Splits a quote so the two companies' names can be highlighted.
+export function markNames(quote, companies) {
+  const names = companies.flatMap((c) => [c.name.replace(/ \(.*/, ''), ...c.names]).filter((n) => n.length > 1).sort((a, b) => b.length - a.length)
+  const re = new RegExp(`(?<![\\w-])(${[...new Set(names)].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!\\w)`, 'g')
+  return quote.split(re).map((text, i) => ({ text, name: i % 2 === 1 })).filter((p) => p.text)
 }
 
-export function validate(atlas) {
-  const errors = []
-  const seenIds = new Set()
-  const isUrl = (s) => /^https:\/\/\S+$/.test(s ?? '')
-  for (const n of [...atlas.companies, ...atlas.funders]) {
-    if (!n.id || !n.name) errors.push(`Row without id or name: ${JSON.stringify(n)}`)
-    if (seenIds.has(n.id)) errors.push(`Duplicate id: ${n.id}`)
-    seenIds.add(n.id)
-  }
-  for (const c of atlas.companies) {
-    if (!isUrl(c.source)) errors.push(`${c.id}: missing source`)
-    if (!STATUSES.includes(c.status)) errors.push(`${c.id}: bad status "${c.status}"`)
-  }
-  const seenTies = new Set()
-  for (const t of atlas.ties) {
-    const key = [t.from, t.to, t.type, t.round].join('|')
-    if (seenTies.has(key)) errors.push(`Duplicate tie: ${key}`)
-    seenTies.add(key)
-    for (const end of [t.from, t.to]) if (!atlas.byId.has(end)) errors.push(`${key}: unknown id "${end}"`)
-    if (t.from === t.to) errors.push(`${key}: links to itself`)
-    if (!TIE_TYPES.includes(t.type)) errors.push(`${key}: bad type`)
-    if (!STATUSES.includes(t.status)) errors.push(`${key}: bad status`)
-    if (!isUrl(t.source)) errors.push(`${key}: missing source`)
-  }
-  for (const f of atlas.funders) {
-    if (!atlas.ties.some((t) => t.from === f.id)) errors.push(`${f.id}: funder with no ties`)
-  }
-  return errors
+const time = (s) => { const t = Date.parse(s); return Number.isNaN(t) ? null : t }
+export function evidenceDate(e) {
+  const t = e.cited.map((c) => time(c.date)).find(Boolean) ?? (e.year ? Date.UTC(e.year, 0, 1) : 0)
+  return t > Date.now() ? 0 : t
+}
+
+export function money(v) {
+  if (v >= 1e12) return `$${+(v / 1e12).toFixed(2)}T`
+  if (v >= 1e9) return `$${+(v / 1e9).toFixed(1)}B`
+  return `$${Math.round(v / 1e6)}M`
 }

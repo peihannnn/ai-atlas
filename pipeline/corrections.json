@@ -1,0 +1,137 @@
+{
+ "_help": "Every extracted quote was read by a reviewer. rejected: removed from the site. fixed: right quote, wrong label or direction.",
+ "rejected": {
+  "656b935": "Names something else (a product, a person's old job, a shared list)",
+  "5527b2e": "Names something else (a product, a person's old job, a shared list)",
+  "72a8367": "Names something else (a product, a person's old job, a shared list)",
+  "2289995": "Names something else (a product, a person's old job, a shared list)",
+  "d82c042": "Names something else (a product, a person's old job, a shared list)",
+  "2627b78": "Names something else (a product, a person's old job, a shared list)",
+  "a6cecd6": "Names something else (a product, a person's old job, a shared list)",
+  "f4ef2c5": "Names something else (a product, a person's old job, a shared list)",
+  "60a288a": "Names something else (a product, a person's old job, a shared list)",
+  "82d2fd9": "Names something else (a product, a person's old job, a shared list)",
+  "7a8fd1f": "Names something else (a product, a person's old job, a shared list)",
+  "cb49a80": "Names something else (a product, a person's old job, a shared list)",
+  "5bf0b7b": "Names something else (a product, a person's old job, a shared list)",
+  "e9f8288": "Names something else (a product, a person's old job, a shared list)",
+  "3b64aee": "Names something else (a product, a person's old job, a shared list)",
+  "0d22f51": "Names something else (a product, a person's old job, a shared list)",
+  "322aa06": "Names something else (a product, a person's old job, a shared list)",
+  "535f838": "Names something else (a product, a person's old job, a shared list)",
+  "7150602": "Names something else (a product, a person's old job, a shared list)",
+  "704046c": "Names something else (a product, a person's old job, a shared list)",
+  "7e148c6": "Names something else (a product, a person's old job, a shared list)",
+  "fac0dde": "Names something else (a product, a person's old job, a shared list)",
+  "54fca07": "Names something else (a product, a person's old job, a shared list)",
+  "412fe53": "Names something else (a product, a person's old job, a shared list)",
+  "ca1a8ec": "Names something else (a product, a person's old job, a shared list)",
+  "6425527": "Names something else (a product, a person's old job, a shared list)",
+  "4b4e1d1": "Names something else (a product, a person's old job, a shared list)",
+  "53a0208": "Names something else (a product, a person's old job, a shared list)",
+  "669365f": "Names something else (a product, a person's old job, a shared list)",
+  "829df0b": "Names something else (a product, a person's old job, a shared list)",
+  "1dd1571": "The quote is about a different pair or deal",
+  "ac23890": "The quote is about a different pair or deal",
+  "beb0836": "The quote is about a different pair or deal",
+  "299083b": "The quote is about a different pair or deal",
+  "d2d944a": "The quote is about a different pair or deal",
+  "de2aa62": "The quote is about a different pair or deal",
+  "f343a5e": "The quote is about a different pair or deal",
+  "487c51c": "The quote is about a different pair or deal",
+  "3fc210c": "The quote is about a different pair or deal",
+  "8bc570e": "The quote is about a different pair or deal",
+  "91f7161": "An option, a plan or a loan, not a completed investment",
+  "3657d84": "An option, a plan or a loan, not a completed investment",
+  "77cec20": "An option, a plan or a loan, not a completed investment",
+  "e5776ca": "An option, a plan or a loan, not a completed investment",
+  "da481f9": "An option, a plan or a loan, not a completed investment",
+  "39a5259": "An option, a plan or a loan, not a completed investment",
+  "a602b38": "An option, a plan or a loan, not a completed investment",
+  "724ccf5": "An option, a plan or a loan, not a completed investment",
+  "9f92af5": "Does not support the claim",
+  "47891af": "Does not support the claim",
+  "ec76692": "The date in the article looks wrong",
+  "9407391": "The date in the article looks wrong"
+ },
+ "fixed": {
+  "1e861d4": {
+   "flip": true
+  },
+  "542360f": {
+   "flip": true
+  },
+  "712b0e7": {
+   "flip": true
+  },
+  "68d0745": {
+   "flip": true
+  },
+  "624cbdf": {
+   "flip": true
+  },
+  "e1cb3f8": {
+   "flip": true
+  },
+  "3b19585": {
+   "flip": true
+  },
+  "90a6382": {
+   "flip": true
+  },
+  "15d556c": {
+   "type": "supply",
+   "flip": true
+  },
+  "f3c6389": {
+   "type": "supply",
+   "flip": true
+  },
+  "826625e": {
+   "type": "supply",
+   "flip": true
+  },
+  "edb2e46": {
+   "type": "supply",
+   "flip": true
+  },
+  "a366a77": {
+   "type": "supply",
+   "flip": true
+  },
+  "07854da": {
+   "type": "supply"
+  },
+  "72638d3": {
+   "type": "investment"
+  },
+  "b27245c": {
+   "type": "investment",
+   "flip": true
+  },
+  "3e0b7f5": {
+   "type": "rival"
+  },
+  "df7e1f4": {
+   "type": "acquisition"
+  },
+  "96a413d": {
+   "type": "partnership"
+  },
+  "681d49c": {
+   "type": "partnership"
+  },
+  "8aeabb2": {
+   "type": "people"
+  },
+  "f367a10": {
+   "type": "people"
+  },
+  "3b8f45d": {
+   "type": "people"
+  },
+  "bd2fcf9": {
+   "type": "people"
+  }
+ }
+}

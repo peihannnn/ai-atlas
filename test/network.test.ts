@@ -27,3 +27,18 @@ test('empty groups still give a drawing', () => {
   const d = layoutNetwork(1280, { leftOnly: [], shared: [], rightOnly: [] }, company)
   assert.deepEqual(d.connections, []); assert.ok(Number.isFinite(d.height) && Number.isFinite(d.headings.shared.y))
 })
+test('shared lines run straight to the edge of the column before they bend', () => {
+  const shared = [{ id: 'short', name: 'short', width: 40 }, { id: 'long', name: 'long', width: 240 }]
+  const { labels, connections } = layoutNetwork(1360, { leftOnly: some('l', 3), shared, rightOnly: some('r', 3) }, company)
+  const long = labels.find((l) => l.id === 'long')!
+  for (const c of connections.filter((c) => c.investorId === 'short')) {
+    const bend = Number(c.path.match(/L([\d.]+)/)![1])
+    assert.ok(c.side === 'left' ? bend < long.x : bend > long.x + long.width)
+  }
+})
+test('a drawing says when its curves have too little room', () => {
+  const at = (width: number, name: number) => layoutNetwork(width, { leftOnly: some('l', 9, 150), shared: some('s', 19, name), rightOnly: some('r', 35, 280) }, company).readable
+  assert.equal(at(1360, 220), true); assert.equal(at(1020, 220), false)
+  // The same window can fit short names and not long ones.
+  assert.equal(at(1130, 90), true); assert.equal(at(1130, 240), false)
+})

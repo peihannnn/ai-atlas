@@ -201,3 +201,126 @@ test('names never overlap or leave the page, at any width', async ({ page }, inf
     }
   }
 })
+
+const field = (page: Page) => page.getByRole('textbox', { name: 'Find an investor in this comparison' })
+const found = (page: Page) => page.locator('search [role=status]')
+const places = (page: Page) => page.locator('main [data-id]').evaluateAll((all) => all.map((e) => [e.getAttribute('data-id'), Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().top - e.closest('.web, .spines')!.getBoundingClientRect().top)]))
+
+test('searching lights the matches, dims the rest and moves nothing', async ({ page }) => {
+  await page.goto(PAIR)
+  await expect(investor(page, 'blackrock')).toBeVisible()
+  const before = await places(page)
+  await field(page).fill('black')
+  await expect(found(page)).toHaveText('2 of 63 match')
+  await expect(page.locator('main [data-id].match')).toHaveText(['BlackRock', 'Blackstone'])
+  await expect(page.locator('path.match')).toHaveCount(4)
+  await expect(page.locator('main [data-id].unmatched')).toHaveCount(before.length - 2)
+  expect(await places(page)).toEqual(before)
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(field(page)).toHaveValue('')
+  await expect(field(page)).toBeFocused()
+  await expect(page.locator('main .unmatched, main .match')).toHaveCount(0)
+})
+
+test('a category narrows the search, and nothing found says so', async ({ page }) => {
+  await page.goto(PAIR)
+  const category = page.getByLabel('Category')
+  await expect(category.locator('option')).toHaveText(['All', 'Investment firms (53)', 'Big tech (4)', 'Chips (6)'])
+  await category.selectOption('Big tech')
+  await expect(found(page)).toHaveText('4 of 63 match')
+  await field(page).fill('goog')
+  await expect(found(page)).toHaveText('1 of 63 matches')
+  await field(page).fill('zzz')
+  await expect(found(page)).toHaveText('No investor here matches “zzz” in this category.')
+  await expect(page.getByRole('button', { name: 'Go to first' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(category).toHaveValue('')
+})
+
+test('Enter goes to the first match, even in another group on a phone', async ({ page }, info) => {
+  await page.goto(PAIR)
+  await field(page).fill('whale')
+  if (info.project.name === 'phone') await expect(page.locator('.groups button')).toHaveText(['0 of 9 only OpenAI', '0 of 19 both', '1 of 35 only Anthropic'])
+  else await expect(page.locator('h2')).toHaveText(['0 of 9 only OpenAI', '0 of 19 both companies', '1 of 35 only Anthropic'])
+  await page.keyboard.press('Enter')
+  await expect(investor(page, 'whale-rock-capital')).toBeFocused()
+  await expect(investor(page, 'whale-rock-capital')).toBeInViewport()
+  await expect(investor(page, 'whale-rock-capital')).toHaveClass(/match/)
+})
+
+test('while filtering, up and down visit every match across the groups', async ({ page }) => {
+  await page.goto(PAIR)
+  await field(page).fill('capital')
+  await expect(found(page)).toHaveText('13 of 63 match')
+  await field(page).press('Enter')
+  const at = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.id ?? '')
+  // Back to the very first, then down through all of them. A press past either end stays put.
+  const walk = async (key: string) => { const seen = [await at()]; for (let i = 0; i < 14; i++) { await page.keyboard.press(key); await page.waitForTimeout(60); const now = await at(); if (now !== seen.at(-1)) seen.push(now) } return seen }
+  await walk('ArrowUp')
+  await expect(investor(page, 'goanna-capital')).toBeFocused()
+  const seen = await walk('ArrowDown')
+  expect(seen).toHaveLength(13)
+  expect(new Set(seen).size).toBe(13)
+  expect(seen.slice(0, 4)).toEqual(['goanna-capital', 'thrive-capital', 'winslow-capital', 'altimeter-capital'])
+  await expect(investor(page, 'whale-rock-capital')).toBeFocused()
+  await expect(investor(page, 'whale-rock-capital')).toBeInViewport()
+  // Without a filter, they stay in their own list.
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await page.goto('about:blank'); await page.goto(`${PAIR}?group=left`)
+  await investor(page, 'winslow-capital').focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(investor(page, 'winslow-capital')).toBeFocused()
+})
+
+test('Escape empties the field before it clears the investor', async ({ page }) => {
+  await page.goto(`${PAIR}?investor=nvidia`)
+  await expect(investor(page, 'nvidia')).toHaveAttribute('aria-pressed', 'true')
+  await field(page).fill('capital')
+  await field(page).press('Escape')
+  await expect(field(page)).toHaveValue('')
+  await expect(page).toHaveURL(/investor=nvidia/)
+  await field(page).press('Escape')
+  await expect(page).not.toHaveURL(/investor=/)
+})
+
+test('curves never cross a name, and a tight window gets the compact drawing', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'wide windows only')
+  for (const width of [1100, 1200, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const pair of ['openai/anthropic', 'anthropic/openai', 'openai/databricks', 'deepseek/duolingo']) {
+      await page.goto('about:blank'); await page.goto(`./#/compare/${pair}`)
+      await expect(page.locator('main [data-id]').first()).toBeVisible()
+      const crossed = await page.evaluate(() => {
+        const svg = document.querySelector('.web svg')?.getBoundingClientRect(), out = new Set<string>()
+        if (!svg) return []
+        const names = [...document.querySelectorAll('.web button, .web .company, .web h2')].map((e) => ({ text: e.textContent!, r: e.getBoundingClientRect() }))
+        for (const line of document.querySelectorAll<SVGPathElement>('.web path.line')) for (let d = 0; d <= line.getTotalLength(); d += 3) {
+          const p = line.getPointAtLength(d), x = p.x + svg.left, y = p.y + svg.top
+          for (const { text, r } of names) if (x > r.left && x < r.right && y > r.top + 2 && y < r.bottom - 2) out.add(text)
+        }
+        return [...out]
+      })
+      expect(crossed, `${pair} at ${width}`).toEqual([])
+    }
+  }
+  await page.goto(PAIR)
+  await expect(page.locator('.web')).toBeVisible()
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await expect(page.locator('.spines')).toBeVisible()
+  await expect(page.locator('.web')).toHaveCount(0)
+})
+
+test('a filter outlasts choosing an investor and swapping, but not a new company', async ({ page }) => {
+  await page.goto(PAIR)
+  await page.getByLabel('Category').selectOption('Big tech')
+  await investor(page, 'amazon').click()
+  await expect(page.locator('.picked')).toContainText('Amazon')
+  await page.getByRole('button', { name: 'Swap sides' }).click()
+  await expect(h1(page)).toHaveText('Who invested in both Anthropic and OpenAI?')
+  await expect(found(page)).toHaveText('4 of 63 match')
+  await h1(page).getByRole('button', { name: 'OpenAI' }).click()
+  await page.keyboard.type('mistral')
+  await page.keyboard.press('Enter')
+  await expect(h1(page)).toHaveText('Who invested in both Anthropic and Mistral AI?')
+  await expect(found(page)).toBeEmpty()
+})

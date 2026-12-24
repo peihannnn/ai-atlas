@@ -1,6 +1,5 @@
 <script lang="ts">
   // The narrow drawing: each company is a line down its own edge, and every investor branches off the ones it backed.
-  import { onMount } from 'svelte'
   import type { Group } from './lib/network.ts'
   interface Props { left: string; right: string; groups: Record<Group, { id: string; name: string }[]>; group: Group; matches: Set<string> | null; selected: string | null; onselect: (id: string) => void; onshow: (group: Group) => void }
   let { left, right, groups, matches, group, selected, onselect, onshow }: Props = $props()
@@ -16,9 +15,6 @@
     const from = group === 'shared' ? width / 2 + (side === 'left' ? -half : half) : side === 'left' ? 34 : width - 34
     return `M${from} ${y(i)}H${turn}Q${edge} ${y(i)} ${edge} ${y(i) - BEND}`
   }
-  // A shared link can point at an investor far down the list.
-  let spines = $state<HTMLElement>()
-  onMount(() => { if (selected) requestAnimationFrame(() => spines?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'center' })) })
   const sides = $derived((['left', 'right'] as const).filter((s) => group === 'shared' || group === `${s}Only`))
 </script>
 
@@ -27,7 +23,7 @@
 </div>
 <div class="ends" aria-hidden="true"><span class={[!sides.includes('left') && 'absent']}>{left}</span><span class={[!sides.includes('right') && 'absent']}>{right}</span></div>
 {#if list.length}
-  <div class={['spines', group]} bind:clientWidth={width} bind:this={spines}>
+  <div class={['spines', group]} bind:clientWidth={width}>
     <svg {width} {height} aria-hidden="true">
       {#each sides as s (s)}{@const x = s === 'left' ? 1 : width - 1}<path d="M{x} {y(list.length - 1) - BEND}V5" /><path class="tip" d="M{x} -3l-4 9h8z" />{/each}
       {#each list as x, i (x.id)}{#each sides as s (s)}<path class={[look(x.id), selected === x.id && 'lit']} d={branch(i, s) + (selected === x.id ? 'V5' : '')} />{/each}{/each}

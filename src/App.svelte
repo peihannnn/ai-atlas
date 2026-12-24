@@ -68,6 +68,6 @@
 {:else if page === 'company'}{#key company.id}<Company {atlas} {company} {evidence} chosen={route[2]} part={route[3]} />{/key}
 {:else if map}<Explore {atlas} {evidence} id={route[1]} to={route[2]} query={address.query} onsearch={find} />
 {:else if page === 'sea'}<Sea {atlas} id={route[1]} />
-{:else if page === 'compare'}<Compare {atlas} left={pair[0]} right={pair[1]} investor={address.query.investor} view={address.query.group} />
+{:else if page === 'compare'}<Compare {atlas} {evidence} {failed} left={pair[0]} right={pair[1]} investor={address.query.investor} view={address.query.group} records={[address.query.leftRecord, address.query.rightRecord]} />
 {:else if page === 'missing'}<main class="page"><h1>We don't have that one</h1><p class="intro">No company or investor here has the address “{lost}”. Search for it above, or <a href="#/sea">explore the map</a>.</p></main>
 {:else}<About stats={atlas.stats} />{/if}

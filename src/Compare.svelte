@@ -1,20 +1,21 @@
 <script lang="ts">
-  // The Compare page. The address holds the whole state: #/compare/<left>/<right>?group=<left|both|right>&investor=<id>
+  // The Compare page. The address holds the whole state: #/compare/<left>/<right>?group=<left|both|right>&investor=<id>&leftRecord=<key>&rightRecord=<key>
   // The group is what a phone shows. A wide screen shows all three, so it leaves the group out.
   import { tick } from 'svelte'
   import CompanyPicker from './CompanyPicker.svelte'
   import CompareNetwork from './CompareNetwork.svelte'
   import CompareRows from './CompareRows.svelte'
+  import EvidencePanel from './EvidencePanel.svelte'
   import InvestorFilter from './InvestorFilter.svelte'
   import { compareInvestors, type ComparedInvestor } from './lib/compare.ts'
-  import { exploreHash } from './lib/explore.js'
   import { matchingInvestors } from './lib/filter.ts'
   import { CATEGORIES, shortName } from './lib/world.js'
   import { layoutNetwork, type Group } from './lib/network.ts'
   import { measure } from './lib/measure.svelte.ts'
-  import type { Atlas } from './lib/types.ts'
-  interface Props { atlas: Atlas; left: string; right: string; investor?: string; view?: string }
-  let { atlas, left, right, investor, view }: Props = $props()
+  import { proofOf } from './lib/proof.ts'
+  import type { Atlas, EvidenceRecord } from './lib/types.ts'
+  interface Props { atlas: Atlas; evidence: EvidenceRecord[] | null; failed: boolean; left: string; right: string; investor?: string; view?: string; records: (string | undefined)[] }
+  let { atlas, evidence, failed, left, right, investor, view, records }: Props = $props()
 
   const name = (id: string): string => shortName(atlas.byId.get(id)!)
   const named = (list: ComparedInvestor[]) => list.map((x) => ({ ...x, name: name(x.id) })).sort((a, b) => a.name.localeCompare(b.name, 'en'))
@@ -27,7 +28,10 @@
   const VIEWS: Record<Group, string> = { leftOnly: 'left', shared: 'both', rightOnly: 'right' }, ORDER = Object.keys(VIEWS) as Group[]
   // A chosen investor decides the group, so the two can never disagree. Without one, it is the group in the address.
   const group = $derived(ORDER.find((g) => groups[g].some((x) => x.id === selected?.id)) ?? ORDER.find((g) => VIEWS[g] === view) ?? (groups.shared.length ? 'shared' : groups.leftOnly.length >= groups.rightOnly.length ? 'leftOnly' : 'rightOnly'))
-  const proof = $derived(selected ? [{ id: left, n: selected.leftEvidence.length }, { id: right, n: selected.rightEvidence.length }] : [])
+  const sides = $derived([left, right].map((id, i) => {
+    const positions = (i ? selected?.rightEvidence : selected?.leftEvidence) ?? []
+    return { id, name: name(id), proof: selected && evidence ? proofOf(atlas, evidence, selected.id, id, positions, records[i]) : null }
+  }))
 
   // What the reader is looking for. Everything below follows from these two and the comparison.
   let words = $state(''), category = $state('')
@@ -39,9 +43,17 @@
   // The compact drawing shows one group, so reaching a name may mean showing its group first.
   async function reach(id: string, block: ScrollLogicalPosition) {
     const g = ORDER.find((g) => groups[g].some((x) => x.id === id))!
-    if (!wide && g !== group) { const shown = new Promise((done) => addEventListener('hashchange', done, { once: true })); location.replace(address(left, right, undefined, g)); await shown; await tick() }
-    const button = document.querySelector<HTMLElement>(`main [data-id="${id}"]`)
+    if (!wide && g !== group) await go(address(left, right, undefined, g), true)
+    const button = nameButton(id)
     button?.focus({ preventScroll: true }); button?.scrollIntoView({ block })
+  }
+  const nameButton = (id: string) => document.querySelector<HTMLElement>(`main [data-id="${id}"]`)
+  // Changes the address, then waits until the page has caught up with it.
+  async function go(to: string, replace = false) {
+    if (to === location.hash) return
+    const changed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
+    if (replace) location.replace(to); else location.hash = to
+    await changed; await tick()
   }
   const matched = $derived(ORDER.flatMap((g) => groups[g]).filter((x) => matches?.has(x.id)))
   function first() { const start = (!wide && matched.find((x) => groups[group].includes(x))) || matched[0]; if (start) reach(start.id, 'center') }
@@ -71,29 +83,58 @@
   const drawing = $derived(drawings.find((d) => d.readable))
   // The names decide the layout as much as the window does: long ones need the compact drawing sooner.
   const wide = $derived(!!drawing)
-  function address(a: string, b: string, who?: string, show?: Group) {
+  function address(a: string, b: string, who?: string, show?: Group, keys: (string | undefined)[] = []) {
     const query = new URLSearchParams()
     if (show && !wide) query.set('group', VIEWS[show])
     if (who) query.set('investor', who)
+    keys.forEach((key, i) => { if (key) query.set(i ? 'rightRecord' : 'leftRecord', key) })
     return `#/compare/${a}/${b}${query.size ? `?${query}` : ''}`
   }
   const change = (a: string, b: string) => { reset(); location.hash = address(a, b, selected?.id) }
-  const swap = () => { location.hash = address(right, left, selected?.id, group === 'leftOnly' ? 'rightOnly' : group === 'rightOnly' ? 'leftOnly' : 'shared') }
+  const swap = () => { location.hash = address(right, left, selected?.id, group === 'leftOnly' ? 'rightOnly' : group === 'rightOnly' ? 'leftOnly' : 'shared', records.toReversed()) }
   // No investor is in two groups, so showing another group also lets go of the chosen one.
   const show = (g: Group) => { if (g !== group) location.hash = address(left, right, undefined, g) }
-  // Opening an investor is one step Back can undo. Moving between investors is not a step each.
-  function select(id: string) { if (selected?.id === id) return clear(); const to = address(left, right, id, group); if (selected) location.replace(to); else location.hash = to }
-  // Focus goes back to the name before Clear disappears. Only a keyboard needs the page to scroll there as well.
-  function clear(e?: MouseEvent) {
-    if (!selected) return
-    document.querySelector<HTMLElement>(`main [data-id="${selected.id}"]`)?.focus({ preventScroll: !!e?.detail })
-    location.hash = address(left, right, undefined, group)
+  const record = (side: number, key: string) => go(address(left, right, selected?.id, group, records.with(side, key)), true)
+
+  // The panel covers the foot of the drawing. If it would hide the chosen name, the page moves just enough, and moves back on closing.
+  // Expanding lasts while the reader moves between investors, and ends when the panel closes.
+  let expanded = $state(false)
+  let foot = $state<HTMLElement>(), moved: { from: number; to: number } | null = null
+  function reveal(id: string) {
+    const box = nameButton(id)?.getBoundingClientRect()
+    if (!box) return
+    const from = moved && Math.abs(scrollY - moved.to) < 2 ? moved.from : scrollY, top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')), edge = innerHeight - (foot?.offsetHeight ?? 0)
+    // Best is to show the name and the companies its line runs to. With too little room, the name stays, at the end nearer to them.
+    const ends = [...document.querySelectorAll('main .company, main .ends')].map((e) => e.getBoundingClientRect())
+    const high = Math.min(box.top, ...ends.map((r) => r.top)), low = Math.max(box.bottom, ...ends.map((r) => r.bottom)), GAP = 20
+    if (low - high + 2 * GAP <= edge - top) { if (high < top + 8 || low > edge - 8) scrollBy(0, (high + low) / 2 - (top + edge) / 2) }
+    else if (box.top < top + GAP || box.bottom > edge - GAP) scrollBy(0, high < box.top ? box.bottom - edge + GAP : box.top - top - GAP)
+    moved = { from, to: scrollY }
   }
+  // Runs for a click, a shared link, Back and a change of layout alike, and again when the sources arrive and the panel grows.
+  const chosen = $derived(selected?.id)
+  $effect(() => { const id = chosen; void wide; void evidence; void failed; void expanded; if (id) tick().then(() => reveal(id)) })
+  // Opening an investor is one step Back can undo. Moving between investors is not a step each.
+  async function select(id: string) {
+    if (selected?.id === id) return clear()
+    await go(address(left, right, id, group), !!selected)
+    document.getElementById('evidence-title')?.focus({ preventScroll: true })
+  }
+  async function clear(e?: MouseEvent) {
+    if (!selected) return
+    const id = selected.id, back = moved && Math.abs(scrollY - moved.to) < 2 ? moved.from : null
+    moved = null; expanded = false
+    await go(address(left, right, undefined, group))
+    if (back !== null) scrollTo(0, back)
+    // Only a keyboard needs the page to follow the focus. A mouse or finger leaves it where it was.
+    nameButton(id)?.focus({ preventScroll: !!e?.detail })
+  }
+  // Escape belongs to the site search or an open dialog first, if the reader is in one.
+  function escape(e: KeyboardEvent) { if (e.key === 'Escape' && !e.defaultPrevented && !(e.target as Element).closest?.('header') && !document.querySelector('dialog[open], :popover-open')) clear() }
 </script>
 
-<svelte:window onresize={() => (room = document.documentElement.clientWidth)} />
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<main class={[!wide && 'compact']} onkeydown={(e) => e.key === 'Escape' && !(e.target as Element).closest('dialog') && clear()}>
+<svelte:window onkeydown={escape} onresize={() => (room = document.documentElement.clientWidth)} />
+<main class={['comparing', !wide && 'compact']}>
   <div class="question">
     <h1>Who invested in both <button aria-haspopup="dialog" onclick={() => pickLeft?.show()}>{name(left)}</button> and <button aria-haspopup="dialog" onclick={() => pickRight?.show()}>{name(right)}</button>?</h1>
     {#if left !== right}<button class="swap" onclick={swap}>Swap sides</button>{/if}
@@ -109,9 +150,7 @@
     </div>
     <p class="caveat">“Only” means we found no record for the other company, not that there is none.</p>
   {/if}
-  <div class="picked" role="status">{#if selected}
-    <p><b>{selected.name}</b> {#each proof as p (p.id)}<span>{#if p.n}<a href={exploreHash({ focus: p.id, pair: selected.id, type: 'investment', from: selected.id, filter: 'funded' })}>{p.n} {p.n === 1 ? 'record' : 'records'} for {name(p.id)}</a>{:else}No record found for {name(p.id)}{/if}</span>{/each}</p><button onclick={clear}>Clear</button>
-  {/if}</div>
+  {#if selected}<div class="picked" bind:this={foot}>{#key selected.id}<EvidencePanel investor={selected.name} {sides} sources={evidence ? 'ready' : failed ? 'failed' : 'loading'} compact={!wide} {room} {expanded} onexpand={() => (expanded = !expanded)} onrecord={record} onclose={clear} />{/key}</div>{/if}
 </main>
 <CompanyPicker bind:this={pickLeft} {atlas} other={right} onpick={(id) => change(id, right)} />
 <CompanyPicker bind:this={pickRight} {atlas} other={left} onpick={(id) => change(left, id)} />
@@ -123,19 +162,17 @@
   h1 button { position: relative; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 7px; }
   h1 button:hover { color: var(--red); }
   h1 button::after { content: ''; display: inline-block; width: 0.2em; height: 0.2em; margin: 0 0.1em 0.18em 0.22em; border: solid var(--red); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-  .swap, .picked button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; color: var(--red); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } .swap:hover, .picked button:hover { text-decoration-thickness: 2px; }
+  .swap { flex: none; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; color: var(--red); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } .swap:hover { text-decoration-thickness: 2px; }
   main :focus-visible { outline-color: var(--red); }
-  main :global([data-id]) { scroll-margin-block: calc(var(--bar) + 16px) 140px; }
+  /* What the browser scrolls to must clear the bar above and the panel below. Controls inside the panel are left out, or using them would move the network. */
+  main.comparing { --cover: 0px; } main:has(:global(.evidence-panel)) { --cover: 64dvh; } main:has(:global(.evidence-panel.expanded)) { --cover: calc(100dvh - var(--bar) - 104px); }
+  main > :not(.picked) :global(:is(button, input, select)), .question :global(button) { scroll-margin-block: calc(var(--bar) + 16px) calc(var(--cover) + 16px); }
   .answer { margin: 10px 0 18px; font: 21px/30px Newsreader, Georgia, serif; } .answer b { font-weight: 650; }
   .caveat { max-width: 62ch; margin: 30px 0 48px; font-size: 14px; line-height: 21px; color: var(--muted); } .answer + .caveat { margin-top: -26px; }
-  .picked { position: sticky; bottom: 0; background: var(--paper); }
-  .picked:has(p) { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 10px 0; border-top: 1px solid var(--ink); }
-  .picked p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 26px; } .picked b { font: 480 23px/30px Newsreader, Georgia, serif; } .picked span { font-size: 15px; color: var(--muted); } .picked a { color: var(--ink); font-weight: 600; text-decoration-color: var(--red); text-underline-offset: 4px; }
+  .picked { position: sticky; z-index: 2; bottom: 0; }
   .question + .answer { margin-top: 12px; }
   main.compact {
     max-width: 720px; padding: 22px 20px 0; .question { display: block; } h1 { font-size: 31px; } h1 button { text-underline-offset: 5px; } h1 button::before { content: ''; position: absolute; inset: -5px 0; }
     .answer { margin: 0 0 16px; font-size: 19px; line-height: 27px; } .answer + .caveat { margin-top: 0; }
-    .picked b { flex-basis: 100%; } .picked:has(p) { align-items: flex-start; padding: 8px 0 4px; } .picked p { gap: 0 22px; }
-    .picked a { display: inline-block; line-height: 40px; }
   }
 </style>

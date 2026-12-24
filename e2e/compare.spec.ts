@@ -13,6 +13,7 @@ const test = base.extend({
 const PAIR = './#/compare/openai/anthropic'
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 const investor = (page: Page, id: string) => page.locator(`main [data-id="${id}"]`)
+const panel = (page: Page) => page.locator('.evidence-panel')
 const pick = (page: Page) => page.locator('dialog.choose[open]')
 
 test('shows the three groups and their counts', async ({ page }, info) => {
@@ -37,22 +38,13 @@ test('choosing an investor lights its connections, and the address remembers it'
   await investor(page, 'amazon').click()
   await expect(page).toHaveURL(/investor=amazon/)
   await expect(page.locator('path.lit')).toHaveCount(2)
-  await expect(page.locator('.picked')).toContainText('2 records for OpenAI')
-  await expect(page.locator('.picked')).toContainText('3 records for Anthropic')
+  await expect(panel(page).getByRole('heading', { name: 'Amazon' })).toBeVisible()
   const fresh = await context.newPage()
   await fresh.goto(page.url())
   await expect(investor(fresh, 'amazon')).toHaveAttribute('aria-pressed', 'true')
   await investor(page, 'nvidia').click()
   await page.goBack()
-  await expect(page.locator('.picked')).toBeEmpty()
-})
-
-test('an investor on one side says the other has no record, and its evidence opens on the map', async ({ page }) => {
-  await page.goto(`${PAIR}?investor=softbank`)
-  await expect(page.locator('path.lit')).toHaveCount(1)
-  await expect(page.locator('.picked')).toContainText('No record found for Anthropic')
-  await page.locator('.picked a').click()
-  await expect(page.locator('#claim')).toHaveText('SoftBank invested in OpenAI')
+  await expect(panel(page)).toHaveCount(0)
 })
 
 test('a company can be chosen with the keyboard, knowing the count first', async ({ page }) => {
@@ -89,16 +81,16 @@ test('switching group lets go of an investor outside it, and Back brings both ba
   test.skip(info.project.name !== 'phone', PHONE_ONLY)
   await page.goto(PAIR)
   await investor(page, 'amazon').click()
-  await expect(page.locator('.picked')).toContainText('Amazon')
+  await expect(panel(page)).toContainText('Amazon')
   await groupButton(page, RIGHT).click()
-  await expect(page.locator('.picked')).toBeEmpty()
+  await expect(panel(page)).toHaveCount(0)
   await expect(page).toHaveURL(/anthropic\?group=right$/)
   await page.goBack()
   await expect(groupButton(page, BOTH)).toHaveAttribute('aria-pressed', 'true')
   await expect(investor(page, 'amazon')).toHaveAttribute('aria-pressed', 'true')
   // The group already showing changes nothing.
   await groupButton(page, BOTH).click()
-  await expect(page.locator('.picked')).toContainText('Amazon')
+  await expect(panel(page)).toContainText('Amazon')
 })
 
 test('refresh, Back, Forward, a shared link and a swap all restore the group', async ({ page, context }, info) => {
@@ -127,13 +119,13 @@ test('refresh, Back, Forward, a shared link and a swap all restore the group', a
   await expect(groupButton(page, BOTH)).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('Clear returns focus to the investor, in view and in the same group', async ({ page }) => {
+test('Close returns focus to the investor, in view and in the same group', async ({ page }) => {
   await page.goto(`${PAIR}?investor=whale-rock-capital`)
   await expect(investor(page, 'whale-rock-capital')).toHaveAttribute('aria-pressed', 'true')
   await page.evaluate(() => scrollTo(0, 0))
-  await page.getByRole('button', { name: 'Clear' }).focus()
+  await page.getByRole('button', { name: 'Close', exact: true }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('.picked')).toBeEmpty()
+  await expect(panel(page)).toHaveCount(0)
   await expect(investor(page, 'whale-rock-capital')).toBeFocused()
   await expect(investor(page, 'whale-rock-capital')).toBeInViewport()
   await expect(investor(page, 'whale-rock-capital')).toHaveAttribute('aria-pressed', 'false')
@@ -314,7 +306,7 @@ test('a filter outlasts choosing an investor and swapping, but not a new company
   await page.goto(PAIR)
   await page.getByLabel('Category').selectOption('Big tech')
   await investor(page, 'amazon').click()
-  await expect(page.locator('.picked')).toContainText('Amazon')
+  await expect(panel(page)).toContainText('Amazon')
   await page.getByRole('button', { name: 'Swap sides' }).click()
   await expect(h1(page)).toHaveText('Who invested in both Anthropic and OpenAI?')
   await expect(found(page)).toHaveText('4 of 63 match')
@@ -323,4 +315,215 @@ test('a filter outlasts choosing an investor and swapping, but not a new company
   await page.keyboard.press('Enter')
   await expect(h1(page)).toHaveText('Who invested in both Anthropic and Mistral AI?')
   await expect(found(page)).toBeEmpty()
+})
+
+// ---- The evidence panel
+const side = (page: Page, company: string) => panel(page).getByRole('region', { name: company })
+const isPhone = (info: { project: { name: string } }) => info.project.name === 'phone'
+
+test('two aligned columns, each figure level with the same figure opposite', async ({ page }, info) => {
+  test.skip(isPhone(info), 'the wide panel only')
+  await page.goto(PAIR)
+  await investor(page, 'amazon').click()
+  await expect(side(page, 'OpenAI')).toContainText('$50B')
+  await expect(side(page, 'OpenAI')).toContainText(/\$50B\s*1\s*partly conditional/)
+  await expect(panel(page)).not.toContainText('stated by')
+  await expect(side(page, 'OpenAI')).toContainText('One funding round, counted once: the Feb 2026 quotation reports it and our Mar 2026 note records its closing.')
+  await expect(side(page, 'Anthropic')).toContainText('$5B')
+  for (const part of ['h3', '.main-figures', '.main-figures + dl', '.records']) {
+    const tops = await panel(page).locator(`.sides ${part}`).evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().top)))
+    expect(tops, part).toHaveLength(2)
+    expect(tops[0], part).toBe(tops[1])
+  }
+})
+
+test('a compact summary, then evidence that opens', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'the compact panel only')
+  await page.goto(PAIR)
+  await investor(page, 'amazon').click()
+  await expect(panel(page).getByRole('row', { name: /Contribution/ })).toContainText(/\$50B.*\$5B/s)
+  await expect(panel(page).getByRole('row', { name: /Valuation/ })).toContainText(/\$730B.*Not stated/s)
+  await expect(panel(page).getByRole('row', { name: /Date/ })).toContainText(/Mar 31, 2026.*May 28, 2026/s)
+  await expect(panel(page).locator('blockquote').first()).toBeHidden()
+  await panel(page).locator('summary', { hasText: 'OpenAI evidence' }).click()
+  await expect(panel(page).locator('blockquote').first()).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('each side keeps its own record, in the address and after a swap', async ({ page }, info) => {
+  await page.goto(`${PAIR}?investor=amazon`)
+  if (isPhone(info)) for (const s of await panel(page).locator('summary').all()) await s.click()
+  const records = (company: string) => panel(page).getByRole('group', { name: `${company} records, by date` }).getByRole('button')
+  await expect(records('OpenAI').first()).toHaveAttribute('aria-pressed', 'true')
+  await records('Anthropic').last().click()
+  await expect(page).toHaveURL(/rightRecord=/)
+  await expect(records('Anthropic').last()).toHaveAttribute('aria-pressed', 'true')
+  await expect(records('OpenAI').first()).toHaveAttribute('aria-pressed', 'true')
+  await records('OpenAI').last().click()
+  await expect(page).toHaveURL(/leftRecord=.*rightRecord=/)
+  await expect(records('Anthropic').last()).toHaveAttribute('aria-pressed', 'true')
+  await expect(records('OpenAI').last()).toBeFocused()
+  const [left, right] = ['leftRecord', 'rightRecord'].map((k) => new URLSearchParams(page.url().split('?')[1]).get(k))
+  await page.evaluate(() => scrollTo(0, 0))
+  await page.getByRole('button', { name: 'Swap sides' }).click()
+  await expect(page).toHaveURL(new RegExp(`leftRecord=${right}&rightRecord=${left}`))
+  await page.reload()
+  if (isPhone(info)) for (const s of await panel(page).locator('summary').all()) await s.click()
+  await expect(records('Anthropic').last()).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('quotations and our notes look and read differently, and link to their sources', async ({ page }, info) => {
+  await page.goto(`${PAIR}?investor=amazon`)
+  if (isPhone(info)) await panel(page).locator('summary').first().click()
+  const quote = panel(page).locator('figure.quotation').first(), note = panel(page).locator('figure.note').first()
+  await expect(quote.locator('blockquote')).toHaveText(/^“.*”$/)
+  await expect(quote.locator('figcaption')).toHaveText(/^Quoted from Wikipedia: OpenAI.*citing TechCrunch/)
+  await expect(note).toContainText('Our note')
+  await expect(note).not.toContainText('“')
+  await expect(note.locator('figcaption')).toContainText('Written from')
+  for (const a of await panel(page).locator('figcaption a').all()) { await expect(a).toHaveAttribute('href', /^https?:/); await expect(a).toHaveAttribute('target', '_blank') }
+})
+
+test('a missing record is a gap, never a zero', async ({ page }) => {
+  await page.goto(`${PAIR}?investor=softbank`)
+  await expect(panel(page)).toContainText('No record found')
+  await expect(panel(page)).toContainText('No source here says SoftBank invested in Anthropic. That is a gap in our records, not proof that it didn’t.')
+  await expect(panel(page)).not.toContainText(/\$0/)
+})
+
+test('opening shows the name above the panel; Escape restores place, focus and filter', async ({ page }) => {
+  await page.goto(PAIR)
+  await page.getByLabel('Category').selectOption('Big tech')
+  await investor(page, 'microsoft').focus()
+  const before = await page.evaluate(() => scrollY)
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#evidence-title')).toBeFocused()
+  await expect.poll(async () => { const n = (await investor(page, 'microsoft').boundingBox())!, p = (await panel(page).boundingBox())!; return n.y > 60 && n.y + n.height <= p.y }).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(panel(page)).toHaveCount(0)
+  await expect(investor(page, 'microsoft')).toBeFocused()
+  expect(Math.abs(await page.evaluate(() => scrollY) - before)).toBeLessThan(3)
+  await expect(found(page)).toHaveText('4 of 63 match')
+  await expect(h1(page)).toHaveText('Who invested in both OpenAI and Anthropic?')
+})
+
+test('Escape in the site search belongs to the search, not the evidence', async ({ page }, info) => {
+  await page.goto(`${PAIR}?investor=amazon`)
+  await expect(panel(page)).toBeVisible()
+  await page.keyboard.press('ControlOrMeta+k')
+  const field = page.locator('dialog[open] input, header input').first()
+  await expect(field).toBeFocused()
+  await field.fill('mistral')
+  await page.keyboard.press('Escape')
+  // On a phone that one press closes the search. On a wide screen the reader is still in the field, where a second press must do nothing.
+  if (!isPhone(info)) await page.keyboard.press('Escape')
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect(panel(page)).toBeVisible()
+})
+
+test('tabbing to a control never leaves it under the panel', async ({ page }) => {
+  await page.goto(`${PAIR}?investor=whale-rock-capital`)
+  await expect(panel(page)).toContainText('No record found')
+  await page.getByLabel('Category').focus()
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab')
+    const clear = await page.evaluate(() => { const r = document.activeElement!.getBoundingClientRect(), p = document.querySelector('.evidence-panel')!.getBoundingClientRect(), h = document.querySelector('header')!.getBoundingClientRect(); return r.top >= h.bottom && r.bottom <= p.top })
+    expect(clear, `stop ${i + 1}`).toBe(true)
+  }
+})
+
+test('when the sources fail to load, the panel says so and the network stays', async ({ page }) => {
+  await page.route('**/evidence.json*', (r) => r.abort())
+  await page.goto(`${PAIR}?investor=amazon`)
+  await expect(panel(page)).toContainText('The sources didn’t load.')
+  await expect(panel(page)).not.toContainText('No record found')
+  await expect(investor(page, 'amazon')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the panel takes half the window, expands on request, and never hides the chosen connection', async ({ page }, info) => {
+  await page.goto(PAIR)
+  const seen = () => page.evaluate(() => {
+    const n = document.querySelector('main [aria-pressed="true"][data-id]')!.getBoundingClientRect(), p = document.querySelector('.evidence-panel')!.getBoundingClientRect(), h = document.querySelector('header')!.getBoundingClientRect()
+    return n.top >= h.bottom && n.bottom <= p.top
+  })
+  const share = () => page.evaluate(() => document.querySelector('.evidence-panel')!.getBoundingClientRect().height / innerHeight)
+  for (const id of ['altimeter-capital', 'amazon', 'nvidia']) {
+    await investor(page, id).evaluate((e: HTMLElement) => e.click())
+    await expect(panel(page).getByRole('button', { name: 'Expand' })).toHaveAttribute('aria-expanded', 'false')
+    if (!isPhone(info)) {
+      expect(await share(), id).toBeCloseTo(0.5, 1)
+      // Both companies are in view too, so the whole relationship is.
+      await expect.poll(() => page.evaluate(() => { const p = document.querySelector('.evidence-panel')!.getBoundingClientRect().top; return [...document.querySelectorAll('.company')].every((c) => { const r = c.getBoundingClientRect(); return r.top > 72 && r.bottom < p }) }), id).toBe(true)
+    }
+    await expect.poll(seen, id).toBe(true)
+    const before = await share()
+    await panel(page).getByRole('button', { name: 'Expand' }).click()
+    await expect.poll(share, id).toBeGreaterThan(before + 0.05)
+    await expect.poll(seen, `${id}, expanded`).toBe(true)
+    await panel(page).getByRole('button', { name: 'Collapse' }).click()
+    await expect.poll(share, id).toBeCloseTo(before, 1)
+    await expect.poll(seen, `${id}, collapsed`).toBe(true)
+  }
+})
+
+test('a long quotation opens in place, with its sources beside it either way', async ({ page }, info) => {
+  await page.goto(`${PAIR}?investor=amazon`)
+  if (isPhone(info)) await panel(page).locator('summary').first().click()
+  const quote = panel(page).locator('figure.quotation').first()
+  await expect(quote.locator('blockquote')).toHaveText(/…”$/)
+  await expect(quote.locator('figcaption a')).toHaveCount(2)
+  await quote.getByRole('button', { name: 'Show full quotation' }).click()
+  await expect(quote.locator('blockquote')).toHaveText(/fundraise in history\.”$/)
+  await expect(quote.locator('figcaption a')).toHaveCount(2)
+  await expect(quote.getByRole('button', { name: 'Shorten quotation' })).toBeFocused()
+})
+
+test('moving through the panel with the keyboard never moves the network', async ({ page }) => {
+  await page.goto(PAIR)
+  await investor(page, 'amazon').click()
+  await expect(page.locator('#evidence-title')).toBeFocused()
+  const y = await page.evaluate(() => scrollY)
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Tab')
+    if (await page.evaluate(() => !!document.activeElement?.closest('details:not([open])'))) await page.keyboard.press('Enter')
+    if (!await page.evaluate(() => !!document.activeElement?.closest('.evidence-panel'))) break
+    expect(await page.evaluate(() => scrollY), `stop ${i + 1}`).toBe(y)
+  }
+})
+
+test('a reference goes to the passage it stands for, without moving the network', async ({ page }) => {
+  await page.goto(PAIR)
+  await investor(page, 'amazon').click()
+  await expect(page.locator('#evidence-title')).toBeFocused()
+  const y = await page.evaluate(() => scrollY)
+  await panel(page).getByRole('button', { name: 'Source 2: Wikipedia, citing TechCrunch' }).first().click()
+  const passage = panel(page).locator('[data-ref="2"]')
+  await expect(passage).toBeFocused()
+  await expect(passage).toContainText('$110 billion')
+  const seen = await passage.locator('.kind').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= document.querySelector('.title')!.getBoundingClientRect().bottom && r.bottom <= innerHeight })
+  expect(seen).toBe(true)
+  expect(await page.evaluate(() => scrollY)).toBe(y)
+  // The other company's reference opens its own side, not this one.
+  await panel(page).getByRole('button', { name: 'Source 3: anthropic.com' }).click()
+  await expect(panel(page).locator('[data-ref="3"]')).toBeFocused()
+  await expect(panel(page).locator('[data-ref="3"]')).toContainText('Series H')
+})
+
+test('the heading makes no claim about the companies until the evidence is here', async ({ page }, info) => {
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  await page.route('**/evidence.json*', async (r) => { await held; await r.continue() })
+  await page.goto(`${PAIR}?investor=softbank`)
+  const title = panel(page).locator('.title')
+  await expect(panel(page)).toContainText('Opening the sources…')
+  await expect(title).toHaveText(/^SoftBank\s*Expand\s*Close$/)
+  release()
+  await expect(panel(page)).toContainText('No record found')
+  if (!isPhone(info)) await expect(title).toContainText('recorded only for OpenAI')
+  // The same when the evidence never comes.
+  await page.unroute('**/evidence.json*')
+  await page.route('**/evidence.json*', (r) => r.abort())
+  await page.reload()
+  await expect(panel(page)).toContainText('The sources didn’t load.')
+  await expect(title).toHaveText(/^SoftBank\s*Expand\s*Close$/)
 })

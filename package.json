@@ -8,14 +8,22 @@
     "collect": "node pipeline/1-collect.mjs",
     "extract": "node pipeline/2-extract.mjs && node pipeline/3-build.mjs",
     "test": "node --test",
+    "test:watch": "node --test --watch",
+    "check": "svelte-check --compiler-warnings const_tag_deprecated:ignore,class_directive_deprecated:ignore",
+    "e2e": "playwright test",
+    "verify": "npm test && npm run check && npm run e2e",
     "build": "vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^26.6.12",
     "d3-dsv": "^3.0.2",
     "d3-force": "^3.0.1",
     "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^6.0.3",
     "vite": "^8.4.5"
   }
 }

@@ -34,8 +34,16 @@ The rules produced 696 matches, and an AI model then read every one. 620 (89%) w
 ```
 npm install
 npm run dev
-npm test
 ```
+
+## Checks
+
+| Command | What it proves |
+|---|---|
+| `npm test` | The data and the logic: every link has a source, amounts are never invented, nothing overlaps on the map. No browser. |
+| `npm run check` | Types, and Svelte's own warnings. New `.ts` files are strict; older `.js` files are not checked yet. |
+| `npm run e2e` | The built site in Chrome, at desktop and phone size: links, Back, focus, search. Needs Chrome installed. |
+| `npm run verify` | All three. |
 
 Pushing to `main` tests, builds and publishes the site. The tests check the data too: every link must have a source.
 

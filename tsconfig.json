@@ -1,0 +1,22 @@
+{
+  // Strict for every new .ts file. Existing .js files are read for their types but not checked,
+  // so TypeScript can arrive one file at a time.
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client", "svelte"],
+    // Node runs .ts tests by removing the types, so only removable syntax is allowed.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "test/**/*.ts", "e2e", "playwright.config.ts"]
+}

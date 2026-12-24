@@ -1,53 +1,68 @@
 <script>
   import { tick } from 'svelte'
   import { buildAtlas } from './lib/atlas.js'
-  import { STORIES } from './lib/stories.js'
   import About from './About.svelte'
-  import Home from './Home.svelte'
+  import Company from './Company.svelte'
+  import Explore from './Explore.svelte'
+  import Sea from './Sea.svelte'
   import Logo from './Logo.svelte'
-  import MapPage from './MapPage.svelte'
-  import Octopus from './Octopus.svelte'
-  import Reach from './Reach.svelte'
-  import Journey from './Journey.svelte'
   import Start from './Start.svelte'
-  import World from './World.svelte'
   import { LABELS, PICKS } from './lib/journey.js'
-  import { CATEGORIES } from './lib/world.js'
   import Picker from './Picker.svelte'
-  import Stats from './Stats.svelte'
+  import { FILTERS, parseHash } from './lib/explore.js'
+  import { shortName } from './lib/world.js'
   let { loading } = $props()
   let atlas = $state.raw(null), evidence = $state.raw(null), failed = $state(false)
   const fail = (error) => { console.error(error); failed = true }
   // svelte-ignore state_referenced_locally
   { loading.data.then((data) => (atlas = buildAtlas(data))).catch(fail); loading.evidence.then((list) => (evidence = list)).catch(fail) }
   let hash = $state(location.hash)
-  const route = $derived(hash.replace(/^#\/?/, '').split('/'))
+  // Addresses of pages that have since been folded into the company page or Explore.
+  const MOVED = { octopus: 'company', network: 'sea', path: 'sea', money: 'sea', ask: 'sea', stats: 'sea', arms: 'sea', category: 'sea', connect: 'sea' }
+  const address = $derived(parseHash(hash))
+  const route = $derived.by(() => { const [first, ...rest] = address.parts, now = MOVED[first]; return now ? [now, ...(['octopus', 'network', 'path'].includes(first) ? rest : [])] : [first, ...rest] })
   const company = $derived(atlas?.byId.get(route[1]) ?? null)
-  const pair = $derived(route[0] === 'path' && company && atlas.byId.has(route[2]) ? [route[1], route[2]] : null)
   // Only the landing page can be drawn before all the data is here.
   const landing = $derived(['', 'who', 'backs'].includes(route[0]))
-  const page = $derived(landing ? 'home' : !atlas || !evidence ? 'wait' : route[0] === 'company' && company ? 'company' : pair || route[0] === 'network' ? 'network' : ['money', 'ask'].includes(route[0]) ? 'money' : ['stats', 'about'].includes(route[0]) ? route[0] : route[0] === 'octopus' && company ? 'octopus' : ['arms', 'category'].includes(route[0]) ? 'world' : route[0] === 'connect' ? 'connect' : 'home')
-  const category = $derived(route[0] === 'category' ? CATEGORIES.findIndex((c) => c.slug === route[1]) : -1)
-  const storyId = $derived(route[0] === 'ask' && STORIES.some((s) => s.id === route[1]) ? route[1] : 'map')
-  const open = (id) => (location.hash = `#/company/${id}`)
-  const title = $derived(page === 'company' ? `${company.name} | AI Atlas` : page === 'wait' ? 'AI Atlas' : page === 'home' ? (route[0] === 'who' && PICKS.includes(route[1]) ? `Who is behind ${LABELS[PICKS.indexOf(route[1])]}? | AI Atlas` : 'AI Atlas: who is behind the AI companies?') : page === 'world' ? (category < 0 ? 'Eight arms | AI Atlas' : `${CATEGORIES[category].name} | AI Atlas`) : page === 'octopus' ? `${company.name} as an octopus | AI Atlas` : page === 'money' ? 'Money map | AI Atlas' : `${page[0].toUpperCase()}${page.slice(1)} | AI Atlas`)
+  const unknown = $derived(!!atlas && ((route[0] === 'company' && !company) || (route[0] === 'sea' && !!route[1] && !company && route[1] !== 'most' && !route[1].startsWith('who-'))))
+  const page = $derived(landing ? 'home' : !atlas || (!evidence && route[0] !== 'about') ? 'wait' : unknown ? 'missing' : route[0] === 'company' && company ? 'company' : ['about', 'sea'].includes(route[0]) ? route[0] : 'home')
+  // The quiz and the categories have their own page. Everything else under #/sea is the map.
+  const map = $derived(page === 'sea' && route[1] !== 'most' && !route[1]?.startsWith('who-'))
+  // Searching from a profile opens a profile. From anywhere else it opens the map.
+  const open = (id) => { sheet?.close(); if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); location.hash = `#/${page === 'company' ? 'company' : 'sea'}/${id}` }
+  let wide = $state(innerWidth), sheet = $state(), menu = $state(), searching = $state(false)
+  const phone = $derived(wide < 760), mac = /Mac|iP/.test(navigator.platform)
+  async function find() { menu?.hidePopover(); if (phone) { searching = true; sheet.showModal() } await tick(); document.querySelector(phone ? 'dialog .picker input' : 'header .picker input')?.focus() }
+  function key(e) { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && atlas) { e.preventDefault(); find() } }
+  const title = $derived(page === 'company' ? `${company.name} | AI Atlas` : page === 'wait' ? 'AI Atlas' : page === 'home' ? (route[0] === 'who' && PICKS.includes(route[1]) ? `Who is behind ${LABELS[PICKS.indexOf(route[1])]}? | AI Atlas` : 'AI Atlas: who is behind the AI companies?') : page === 'about' ? 'About | AI Atlas' : page === 'missing' ? 'Not found | AI Atlas' : `${route[1] === 'most' ? 'Who backs the most AI companies?' : map ? (FILTERS.find((f) => f.id === address.query.filter) ?? FILTERS[0]).ask(company ? shortName(company) : 'OpenAI') : 'Browse industries'} | AI Atlas`)
+  // Choosing something on a page keeps your place. A new page or company starts at the top.
+  function moved() { const was = `${page} ${company?.id}`; hash = location.hash; menu?.hidePopover(); if (`${page} ${company?.id}` !== was) tick().then(() => scrollTo(0, 0)) }
 </script>
 
 <svelte:head><title>{title}</title></svelte:head>
-<svelte:window onhashchange={() => { const was = page; hash = location.hash; if (page !== was || !['money', 'home'].includes(page)) tick().then(() => scrollTo(0, 0)) }} />
+<svelte:window onhashchange={moved} onkeydown={key} bind:innerWidth={wide} />
 
-<header class={[page === 'money' && 'inset']}>
-  <a class="brand" href="#/"><Logo /><span>AI Atlas</span></a>{#if page === 'home'}<p class="tagline">A sourced map of who funds AI</p>{/if}
-  {#if page !== 'home' && page !== 'wait'}<Picker {atlas} label="Find a company" placeholder="Search a company" onpick={open} />{/if}
-  <nav class={[page === 'home' && 'alone']}>{#each [['network', 'Map'], ['about', 'About']] as [p, label]}<a href="#/{p}" aria-current={page === p ? 'page' : undefined}>{label}</a>{/each}</nav>
+{#snippet lens()}<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="m13 13 5 5" /></svg>{/snippet}
+<header>
+  <a class="brand" href="#/"><Logo /><span>AI Atlas</span></a>
+  <nav aria-label="Main">
+    {#if !phone}{#each [['sea', 'Explore'], ['about', 'About']] as [p, label] (p)}<a href="#/{p}" aria-current={page === p ? 'page' : undefined}>{label}</a>{/each}{/if}
+  </nav>
+  {#if phone}<button class="icon" aria-label="Find a company or investor" disabled={!atlas} onclick={find}>{@render lens()}</button>
+  {:else}<div class="find">{@render lens()}{#if atlas}<Picker {atlas} label="Find a company or investor" placeholder="Find a company or investor" onpick={open} />{/if}<kbd aria-hidden="true">{mac ? '⌘ K' : 'Ctrl K'}</kbd></div>{/if}
+  <button class="icon" popovertarget="menu" aria-label="More"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" /></svg></button>
 </header>
+<nav id="menu" popover="auto" aria-label="More" bind:this={menu}>
+  {#if phone}<a href="#/sea">Explore</a><a href="#/about">About</a>{/if}
+  <a href="#/sea/who-model-labs">Browse industries</a><a href="#/sea/most">Who backs the most companies?</a>
+</nav>
+<dialog bind:this={sheet} aria-label="Find a company or investor" onclose={() => (searching = false)}>
+  {#if searching}<div class="seek"><div class="find">{@render lens()}<Picker {atlas} label="Find a company or investor" placeholder="Company or investor" onpick={open} /></div><button class="cancel" onclick={() => sheet.close()}>Cancel</button></div>{/if}
+</dialog>
 {#if page === 'wait'}<p class="loading" role="status">{failed ? 'The company data could not be loaded. Check your connection and reload the page.' : 'Loading the company data…'}</p>
-{:else if page === 'money'}<Home {atlas} {evidence} {storyId} />
 {:else if page === 'home'}<Start {atlas} {evidence} {failed} {route} />
-{:else if page === 'connect'}<Journey {atlas} {evidence} />
-{:else if page === 'world'}<World {atlas} {evidence} {category} />
-{:else if page === 'octopus'}<Octopus {atlas} {evidence} id={route[1]} />
-{:else if page === 'company'}{#key company.id}<Reach {atlas} {company} {evidence} section={route[2]} />{/key}
-{:else if page === 'network'}<MapPage {atlas} {evidence} company={pair ? null : company} {pair} />
-{:else if page === 'stats'}<Stats {atlas} />
+{:else if page === 'company'}{#key company.id}<Company {atlas} {company} {evidence} chosen={route[2]} part={route[3]} />{/key}
+{:else if map}<Explore {atlas} {evidence} id={route[1]} to={route[2]} query={address.query} onsearch={find} />
+{:else if page === 'sea'}<Sea {atlas} id={route[1]} />
+{:else if page === 'missing'}<main class="page"><h1>We don't have that one</h1><p class="intro">No company or investor here has the address “{route[1]}”. Search for it above, or <a href="#/sea">explore the map</a>.</p></main>
 {:else}<About stats={atlas.stats} />{/if}

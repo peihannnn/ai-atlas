@@ -2,12 +2,13 @@
 // two files the site loads.
 import fs from 'node:fs'
 import { csvParse } from 'd3-dsv'
+import { wordRegex } from './classify.mjs'
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY } from 'd3-force'
 const text = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8')
 const json = (p) => JSON.parse(text(p))
 const { companies: found, evidence: raw, sentences } = json('./cache/evidence.json')
 const { facts, labels } = json('./cache/wikidata.json')
-const { rejected, fixed } = json('./corrections.json')
+const { rejected, fixed, notInvestors, rounds: sameRound } = json('./corrections.json')
 const labelOf = (q) => labels[q]?.label ?? facts[q]?.label ?? null
 
 const EUROPE = new Set(['United Kingdom', 'France', 'Germany', 'Netherlands', 'Kingdom of the Netherlands', 'Sweden', 'Norway', 'Denmark', 'Finland', 'Spain', 'Italy', 'Poland', 'Switzerland', 'Belgium', 'Austria', 'Ireland', 'Estonia', 'Czech Republic', 'Ukraine', 'Portugal', 'Luxembourg', 'Romania', 'Greece'])
@@ -40,10 +41,11 @@ for (const e of raw) {
   const fix = fixed[e.key] ?? {}
   const [from, to] = fix.flip ? [e.to, e.from] : [e.from, e.to]
   const cited = e.cited.filter((c) => /^https?:\/\//.test(c.url)).map((c) => ({ url: c.url, title: c.title, publisher: c.publisher, date: c.date }))
-  evidence.push({ type: fix.type ?? e.type, from, to, year: e.year, reported: e.reported, quote: e.quote, cited,
+  const round = sameRound[e.key]
+  evidence.push({ type: fix.type ?? e.type, from, to, year: e.year, reported: e.reported, quote: e.quote, cited, ...(round && { roundId: round.id }), ...(round?.stage && { stage: round.stage }),
     page: e.article, pageUrl: `https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(e.article.replace(/ /g, '_'))}&oldid=${e.revid}` })
 }
-const quotes = evidence.length
+const reviewed = evidence.length
 
 // 2. Funding rows checked by hand in version 1. They have a source but no quote.
 const SAME = { xai: 'xai-spacexsi', moonshot: 'moonshot-ai-kimi', zhipu: 'zhipu-z-ai', mistral: 'mistral-ai', 'andreessen-horowitz': 'andreessen-horowitz', fidelity: 'fidelity-investments', 'd-e-shaw-ventures': 'd-e-shaw-co', coatue: 'coatue-management', dragoneer: 'dragoneer-investment-group', altimeter: 'altimeter-capital', iconiq: 'iconiq-capital', ivp: 'institutional-venture-partners', lightspeed: 'lightspeed-venture-partners', hillhouse: 'hillhouse-investment', micron: 'micron-technology', temasek: 'temasek', 'jane-street': 'jane-street-capital' }
@@ -62,9 +64,23 @@ const resolve = (id) => {
 const TYPE = { funding: 'investment' }
 for (const t of csvParse(text('./manual/ties.csv'))) {
   const role = t.type === 'funding' ? `${t.role}, ${t.round}${t.amount ? `: ${t.amount}` : ''}` : t.role
-  evidence.push({ type: TYPE[t.type] ?? t.type, from: resolve(t.from), to: resolve(t.to), year: +t.date.slice(0, 4) || null, reported: t.status === 'reported', note: role, cited: [{ url: t.source, title: '', publisher: new URL(t.source).hostname.replace(/^www\./, ''), date: t.date }] })
+  const to = resolve(t.to), cite = (url, date) => ({ url, title: '', publisher: new URL(url).hostname.replace(/^www\./, ''), date })
+  // When one report gives the amount and another says the round closed, both are kept, each with its own date.
+  const cited = t.closing_source ? [{ ...cite(t.source, t.source_date), gives: 'the amount' }, { ...cite(t.closing_source, t.date), gives: 'the closing' }] : [cite(t.source, t.date)]
+  evidence.push({ type: TYPE[t.type] ?? t.type, from: resolve(t.from), to, year: +t.date.slice(0, 4) || null, reported: t.status === 'reported', note: role, cited, ...(t.closing_source && { date: t.date }), ...(t.type === 'funding' && t.date && { roundId: `${to}/${t.round.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` }) })
 }
-const manual = evidence.length - quotes
+const manual = evidence.length - reviewed
+
+// Step 2 misses investors that have no Wikipedia article, or that come late in a long list. Find them in the quotes it kept.
+const investors = [...byId.values()].filter((c) => c.group === 'Investors' && c.name.length > 3), articled = new Set(found.map((f) => f.id))
+const funded = new Set(evidence.filter((e) => e.type === 'investment').map((e) => `${e.from}|${e.to}`))
+const named = new Set(evidence.map((e) => `${e.from}|${e.to}|${e.quote}`))
+for (const e of evidence.slice(0, reviewed)) for (const c of investors) {
+  const key = `${c.id}|${e.to}|${e.quote}`
+  if (e.type !== 'investment' || c.id === e.to || named.has(key) || (articled.has(c.id) && funded.has(`${c.id}|${e.to}`)) || notInvestors[`${c.id}|${e.to}`] || !wordRegex(c.name).test(e.quote)) continue
+  named.add(key); evidence.push({ ...e, from: c.id })
+}
+const quotes = evidence.filter((e) => e.quote).length
 
 // 3. Wikidata's own records of funders and parent companies.
 const byQid = new Map(found.map((c) => [c.qid, c.id]))
@@ -76,7 +92,7 @@ for (const c of found) {
   for (const q of new Set(f.P8324)) add('investment', byQid.get(q), c.id, 'Listed as a funder', c.qid)
   for (const q of new Set(f.P749)) add('ownership', byQid.get(q), c.id, 'Listed as the parent company', c.qid)
 }
-console.log(`${quotes} reviewed quotes + ${manual} hand-checked rows + ${evidence.length - quotes - manual} Wikidata records`)
+console.log(`${reviewed} reviewed quotes, ${quotes - reviewed} more investors named in them + ${manual} hand-checked rows + ${evidence.length - quotes - manual} Wikidata records`)
 
 // One line per pair and type, however many pieces of evidence support it.
 const TWO_WAY = new Set(['partnership', 'rival', 'legal'])
@@ -127,7 +143,7 @@ for (const e of evidence) {
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1) }
 const companies = [...byId.values()].map((c) => ({ ...c, degree: c.degree ?? 0 }))
-const stats = { companies: companies.length, linked: nodes.length, pairs: new Set(linked.map((l) => [l.from, l.to].sort().join('|'))).size, evidence: evidence.length, quotes, sentences, reviewed: raw.length, rejected: Object.keys(rejected).length, relabelled: Object.keys(fixed).length, collected: '2026-12-22' }
+const stats = { companies: companies.length, linked: nodes.length, pairs: new Set(linked.map((l) => [l.from, l.to].sort().join('|'))).size, evidence: evidence.length, quotes, kept: reviewed, named: quotes - reviewed, manual: evidence.length - quotes, sentences, reviewed: raw.length, rejected: Object.keys(rejected).length, relabelled: Object.keys(fixed).length, collected: '2026-12-22' }
 const out = (f, d) => { fs.writeFileSync(new URL(`../public/data/${f}`, import.meta.url), JSON.stringify(d)); return `${f} ${(JSON.stringify(d).length / 1024).toFixed(0)} KB` }
 console.log(out('atlas.json', { stats, companies, links: linked, series, rounds }), '|', out('evidence.json', evidence))
 console.log(stats)

@@ -1,12 +1,18 @@
 // Lookups over the generated database. No browser code, so tests can use it.
+// The four kinds of tie. The company page and the map use the same names.
+const BUSINESS = ['partnership', 'supply', 'acquisition', 'ownership'], OTHER = ['people', 'rival', 'legal']
+export const TIES = [
+  { id: 'funded', name: 'Funded by', note: 'Investors found in our sources. This is not a full list.', money: true },
+  { id: 'backs', name: 'Invests in', note: 'Companies here that it put money into.', money: true },
+  { id: 'business', name: 'Business ties', note: 'Partners, suppliers, customers, owners and acquisitions.' },
+  { id: 'other', name: 'Other ties', note: 'Shared people, rivals and lawsuits.' },
+]
+export const tieOf = (link, id) => (link.type === 'investment' ? (link.to === id ? 'funded' : 'backs') : BUSINESS.includes(link.type) ? 'business' : 'other')
 export const LENSES = [
-  { id: 'all', name: 'All links', types: null },
-  { id: 'money', name: 'Investment', types: ['investment'] },
-  { id: 'owner', name: 'Acquisitions', types: ['acquisition', 'ownership'] },
-  { id: 'partner', name: 'Partnerships', types: ['partnership'] },
-  { id: 'supply', name: 'Chips and cloud', types: ['supply'] },
-  { id: 'people', name: 'Shared people', types: ['people'] },
-  { id: 'rival', name: 'Rivals and lawsuits', types: ['rival', 'legal'] },
+  { id: 'all', name: 'All ties', types: null },
+  { id: 'money', name: 'Investments', types: ['investment'] },
+  { id: 'business', name: 'Business ties', types: BUSINESS },
+  { id: 'other', name: 'Other ties', types: OTHER },
 ]
 
 // Colour is never the only cue: every category also has an icon and a written name.
@@ -30,10 +36,10 @@ const SAYS = {
   investment: (a, b) => `${a} invested in ${b}`,
   acquisition: (a, b) => `${a} acquired or agreed to acquire ${b}`,
   ownership: (a, b) => `${b} is, or was, part of ${a}`,
-  supply: (a, b) => `${a} supplies technology to ${b}`,
+  supply: (a, b) => `${a} has supplied technology to ${b}`,
   people: (a, b) => `People from ${a} founded or joined ${b}`,
-  partnership: (a, b) => `${a} and ${b} work together`,
-  rival: (a, b) => `${a} and ${b} compete`,
+  partnership: (a, b) => `${a} and ${b} have worked together`,
+  rival: (a, b) => `${a} and ${b} have competed`,
   legal: (a, b) => `${a} and ${b} have been in a legal dispute`,
 }
 
@@ -88,11 +94,19 @@ export function findPath(atlas, start, end) {
   return steps
 }
 
+// Other names people type: Chinese names, and products better known than their makers.
+const ALIASES = {
+  'moonshot-ai-kimi': ['月之暗面'], deepseek: ['深度求索'], 'zhipu-z-ai': ['智谱', '智谱AI', 'GLM'], minimax: ['稀宇科技'], stepfun: ['阶跃星辰'], baichuan: ['百川智能'],
+  alibaba: ['阿里巴巴', 'Qwen', '通义千问'], tencent: ['腾讯'], baidu: ['百度', 'Ernie'], bytedance: ['字节跳动', 'Doubao', '豆包'], huawei: ['华为'], xiaomi: ['小米'], hongshan: ['红杉中国'],
+  openai: ['ChatGPT', 'GPT', 'Sora'], anthropic: ['Claude'], google: ['Gemini'], microsoft: ['Copilot'], 'xai-spacexsi': ['Grok'], meta: ['Llama'],
+}
+// "Open AI", "open-ai" and "OpenAI" are the same search.
+const plain = (s) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 export function search(atlas, query, limit = 8) {
-  const q = query.trim().toLowerCase()
+  const q = plain(query)
   if (!q) return []
   const score = (c) => {
-    const names = [c.name, ...c.names].map((n) => n.toLowerCase())
+    const names = [c.name, ...c.names, ...(ALIASES[c.id] ?? [])].map(plain)
     return names.some((n) => n === q) ? 3 : names.some((n) => n.startsWith(q)) ? 2 : names.some((n) => n.includes(q)) ? 1 : 0
   }
   return atlas.companies.map((c) => [score(c), c]).filter(([s]) => s).sort((a, b) => b[0] - a[0] || b[1].degree - a[1].degree).slice(0, limit).map(([, c]) => c)
@@ -107,7 +121,7 @@ export function markNames(quote, companies) {
 
 const time = (s) => { const t = Date.parse(s); return Number.isNaN(t) ? null : t }
 export function evidenceDate(e) {
-  const t = e.cited.map((c) => time(c.date)).find(Boolean) ?? (e.year ? Date.UTC(e.year, 0, 1) : 0)
+  const t = time(e.date) ?? e.cited.map((c) => time(c.date)).find(Boolean) ?? (e.year ? Date.UTC(e.year, 0, 1) : 0)
   return t > Date.now() ? 0 : t
 }
 

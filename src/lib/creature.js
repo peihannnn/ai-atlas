@@ -6,8 +6,8 @@ import { EYES, poseBody } from './octopus.js'
 export const ease = (t) => (t < 0 ? 0 : t > 1 ? 1 : 1 - (1 - t) ** 3)
 const dust = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.5, v: 4 + Math.random() * 9, p: Math.random() * 6 }))
 
-export function createCreature(canvas, rig, still) {
-  const pen = createInk(canvas)
+export function createCreature(canvas, rig, still, print = null) {
+  const pen = createInk(canvas, print)
   if (!pen) return null
   const { arms } = rig, calm = arms.map(() => 0), pull = arms.map(() => 0), tone = arms.map(() => 1), gaze = [0, 0], lag = arms.map(() => 0)
   let before = performance.now(), blinkAt = before + 2500, light = 0, time = 0, soft = 1, flinch = 0, spot = null
@@ -37,7 +37,7 @@ export function createCreature(canvas, rig, still) {
     // body: how bright the body is. lids 0-1 closes the eyes.
     draw(now, w, h, view, see = spot, { body = 1, lids = 0 } = {}) {
       pen.begin(w, h, view, spot ? [spot.x, spot.y, light] : [0, 0, 0])
-      pen.specks(dust.map((d) => [((d.x * w + Math.sin(time * 0.3 + d.p) * 14) - view.x) / view.k, (((d.y * h - time * d.v) % h + h) % h - view.y) / view.k, d.r / view.k, 0.16 + 0.22 * Math.sin(time + d.p) ** 2]))
+      if (!print) pen.specks(dust.map((d) => [((d.x * w + Math.sin(time * 0.3 + d.p) * 14) - view.x) / view.k, (((d.y * h - time * d.v) % h + h) % h - view.y) / view.k, d.r / view.k, 0.16 + 0.22 * Math.sin(time + d.p) ** 2]))
       for (const i of [0, 7, 1, 6, 2, 5, 3, 4]) pen.limb(it.lines[i], { seed: i * 17 + 3, side: arms[i].side, tone: tone[i] })
       pen.limb(poseBody(time), { seed: 91, cell: 9, body: true, tone: body })
       if (now > blinkAt + 220) blinkAt = now + 2200 + Math.random() * 4200

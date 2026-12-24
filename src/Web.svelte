@@ -131,9 +131,9 @@
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .arm { transition: opacity 0.2s; }
   .lit .arm, .lit i { opacity: 0.35; }
-  i { position: absolute; width: 15px; height: 15px; border: 4px solid var(--paper); border-radius: 50%; background: var(--money); box-shadow: 0 0 0 2px var(--money); transform: translate(-50%, -50%); pointer-events: none; }
+  i { position: absolute; width: 15px; height: 15px; border: 4px solid var(--paper); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--ink); transform: translate(-50%, -50%); pointer-events: none; }
   span { position: absolute; font-weight: 600; text-align: center; white-space: nowrap; pointer-events: none; color: #dcd7ca; text-shadow: 0 0 4px var(--paper), 0 0 3px var(--paper), 0 0 2px var(--paper), 0 0 2px var(--paper); transition: opacity 0.2s; }
-  .mine { background: var(--money); color: var(--paper); letter-spacing: -0.015em; text-shadow: none; }
+  .mine { background: var(--ink); color: var(--paper); letter-spacing: -0.015em; text-shadow: none; }
   .lit span:not(.here) { opacity: 0.25; }
   .here { z-index: 1; padding: 3px 9px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 400; text-shadow: none; }
 </style>

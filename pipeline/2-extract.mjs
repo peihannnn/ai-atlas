@@ -35,8 +35,10 @@ const distinct = (n) => !ordinary.has(n) && (/[a-z][A-Z]|\d|\.|[A-Z]{3}/.test(n)
 const allNames = [...byName.keys()].filter((n) => n.length > 2).sort((a, b) => b.length - a.length)
 const regex = new Map(allNames.map((n) => [n, wordRegex(n)]))
 
+// "Alphabet's investment company, CapitalG" and "a growth firm under Alphabet Inc." only say who owns the fund.
+const OWNS_FUND = [/^'s (?:investment|venture|growth)[\w ]* (?:company|arm|fund|firm),/i, /\b(?:firm|arm|fund) (?:under|of|owned by) $/i]
 function mentionsIn(text, linkedHere) {
-  const found = []
+  const found = names.notThese.flatMap((n) => [...text.matchAll(wordRegex(n))].map((m) => ({ id: null, start: m.index, end: m.index + n.length })))
   for (const n of allNames) {
     const id = byName.get(n)
     if (!distinct(n) && !linkedHere.has(id)) continue
@@ -45,7 +47,7 @@ function mentionsIn(text, linkedHere) {
       if (!found.some((f) => m.index < f.end && m.index + n.length > f.start)) found.push({ id, start: m.index, end: m.index + n.length })
     }
   }
-  return found.sort((a, b) => a.start - b.start)
+  return found.filter((f) => f.id && !OWNS_FUND[0].test(text.slice(f.end)) && !OWNS_FUND[1].test(text.slice(0, f.start))).sort((a, b) => a.start - b.start)
 }
 
 // This is an AI map: old hardware wars and phone patents don't belong on it.

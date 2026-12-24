@@ -1,10 +1,17 @@
 {
- "_help": "Every extracted quote was read by a reviewer. rejected: removed from the site. fixed: right quote, wrong label or direction.",
+ "_help": "Every extracted quote was read by a reviewer. rejected: removed from the site. fixed: right quote, wrong label or direction. rounds: quotes that describe the same funding round share an id, so one investment is not counted twice. stage: what the source supports, if the words of the quote alone would mislead.",
+ "notInvestors": {
+  "y-combinator|palantir": "Y Combinator supported other companies in that sentence",
+  "capital-group|x-square-robot": "Shenzhen Capital Group is a different firm"
+ },
  "rejected": {
+  "2289995": "Names something else (a product, a person's old job, a shared list)",
+  "6425527": "Names something else (a product, a person's old job, a shared list)",
+  "7150602": "Names something else (a product, a person's old job, a shared list)",
+  "9407391": "The date in the article looks wrong",
   "656b935": "Names something else (a product, a person's old job, a shared list)",
   "5527b2e": "Names something else (a product, a person's old job, a shared list)",
   "72a8367": "Names something else (a product, a person's old job, a shared list)",
-  "2289995": "Names something else (a product, a person's old job, a shared list)",
   "d82c042": "Names something else (a product, a person's old job, a shared list)",
   "2627b78": "Names something else (a product, a person's old job, a shared list)",
   "a6cecd6": "Names something else (a product, a person's old job, a shared list)",
@@ -19,14 +26,12 @@
   "0d22f51": "Names something else (a product, a person's old job, a shared list)",
   "322aa06": "Names something else (a product, a person's old job, a shared list)",
   "535f838": "Names something else (a product, a person's old job, a shared list)",
-  "7150602": "Names something else (a product, a person's old job, a shared list)",
   "704046c": "Names something else (a product, a person's old job, a shared list)",
   "7e148c6": "Names something else (a product, a person's old job, a shared list)",
   "fac0dde": "Names something else (a product, a person's old job, a shared list)",
   "54fca07": "Names something else (a product, a person's old job, a shared list)",
   "412fe53": "Names something else (a product, a person's old job, a shared list)",
   "ca1a8ec": "Names something else (a product, a person's old job, a shared list)",
-  "6425527": "Names something else (a product, a person's old job, a shared list)",
   "4b4e1d1": "Names something else (a product, a person's old job, a shared list)",
   "53a0208": "Names something else (a product, a person's old job, a shared list)",
   "669365f": "Names something else (a product, a person's old job, a shared list)",
@@ -51,8 +56,7 @@
   "724ccf5": "An option, a plan or a loan, not a completed investment",
   "9f92af5": "Does not support the claim",
   "47891af": "Does not support the claim",
-  "ec76692": "The date in the article looks wrong",
-  "9407391": "The date in the article looks wrong"
+  "ec76692": "The date in the article looks wrong"
  },
  "fixed": {
   "1e861d4": {
@@ -132,6 +136,39 @@
   },
   "bd2fcf9": {
    "type": "people"
+  }
+ },
+ "rounds": {
+  "ea67234": {
+   "id": "openai/funding-round-closed-march-2026",
+   "stage": "announced",
+   "why": "The first part of the round that closed on March 31, 2026: OpenAI and CNBC describe one round, and TechCrunch says it was still open in February"
+  },
+  "f996170": {
+   "id": "openai/funding-round-closed-march-2026",
+   "stage": "announced",
+   "why": "The first part of the round that closed on March 31, 2026: OpenAI and CNBC describe one round, and TechCrunch says it was still open in February"
+  },
+  "33b0f40": {
+   "id": "openai/funding-round-closed-march-2026",
+   "stage": "announced",
+   "why": "The first part of the round that closed on March 31, 2026: OpenAI and CNBC describe one round, and TechCrunch says it was still open in February"
+  },
+  "72638d3": {
+   "id": "openai/microsoft-january-2023",
+   "why": "Same announcement, same day, same CNBC report"
+  },
+  "6dbeb16": {
+   "id": "openai/microsoft-january-2023",
+   "why": "Same announcement, same day, same CNBC report"
+  },
+  "47d5292": {
+   "id": "databricks/series-a",
+   "why": "Same Gigaom report; $13.9 million is rounded to $14 million"
+  },
+  "378aa26": {
+   "id": "databricks/series-a",
+   "why": "Same Gigaom report; $13.9 million is rounded to $14 million"
   }
  }
 }

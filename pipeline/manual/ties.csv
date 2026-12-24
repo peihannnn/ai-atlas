@@ -1,7 +1,7 @@
-from,to,type,role,round,date,amount,status,source
-amazon,openai,funding,Anchor investor,Funding round closed March 2026,2026-03-31,$50B (partly conditional),confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/
-nvidia,openai,funding,Anchor investor,Funding round closed March 2026,2026-03-31,$30B,confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/
-softbank,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,$30B,confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/
+from,to,type,role,round,date,amount,status,source,source_date,closing_source
+amazon,openai,funding,Anchor investor,Funding round closed March 2026,2026-03-31,$50B (partly conditional),confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/,2026-02-27,https://openai.com/index/accelerating-the-next-phase-ai/
+nvidia,openai,funding,Anchor investor,Funding round closed March 2026,2026-03-31,$30B,confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/,2026-02-27,https://openai.com/index/accelerating-the-next-phase-ai/
+softbank,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,$30B,confirmed,https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/,2026-02-27,https://openai.com/index/accelerating-the-next-phase-ai/
 andreessen-horowitz,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
 d-e-shaw-ventures,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
 mgx,openai,funding,Co-lead,Funding round closed March 2026,2026-03-31,,confirmed,https://openai.com/index/accelerating-the-next-phase-ai/
@@ -197,3 +197,5 @@ openai,zhipu,rival,OpenAI singled out Zhipu as a fast-rising rival,,2025-06,,con
 perplexity,openai,rival,Compete for AI search and chat users,,,,confirmed,https://sacra.com/c/perplexity
 moonshot,openai,rival,Kimi competes with ChatGPT,,,,confirmed,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
 moonshot,anthropic,rival,Kimi competes with Claude,,,,confirmed,https://techcrunch.com/2026/05/07/chinas-moonshot-ai-raises-2b-at-20b-valuation-as-demand-for-open-source-ai-skyrockets
+gv,synthesia,funding,Co-lead,Series B,2021-12-08,,confirmed,https://www.reuters.com/markets/funds/ai-video-avatar-platform-synthesia-raises-50-mln-venture-capital-2021-12-08/
+salesforce-ventures,automation-anywhere,funding,Lead,Series B,2019-11-21,,confirmed,https://www.bizjournals.com/sanjose/news/2019/11/21/san-jose-automation-unicorn-catapults-to-6-8b.html

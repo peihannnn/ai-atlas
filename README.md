@@ -5,15 +5,10 @@ See how AI companies and their investors are connected, with the evidence behind
 **Live site:** https://peihannnn.github.io/ai-atlas/
 
 - **Home:** one question, "Who is behind AI?", and an octopus holding eight well-known companies. Point at an arm to preview it, or click to hold it: the question names that company, and the other arms become its investors. Click an investor to see the quote or funding round that proves it, with links to the source. On a phone the proof opens under each investor. The opening line names the investors behind the most of the eight, counted from the data. The page plays one example, then waits. Your choice is kept in the address (`#/who/openai/microsoft`), so Back returns to it and you can share it. The headline draws before the data arrives.
-- **Connect** (`#/connect`): how is one company connected to another? The octopus is the company you are at, and its arms hold the companies it is linked to. Every jump shows its proof: the quoted sentence where there is one, the cited article and the date. The end page shows the route as one arm winding through the whole network.
-- **Eight arms:** the whole industry as one octopus, an arm for each category. Click an arm to list everyone in it.
-- **One company as an octopus:** the companies it funded, or its backers, along eight arms.
-- **Money map:** investors, AI labs and tech companies, with a line for each sourced link. Lab cards show the latest valuation, its history and the number of backers; moving dots show which way the money goes. Four questions open their own view, such as who backs both OpenAI and Anthropic. Every headline number is counted from the data and tested.
-- **Company page:** one arm, close up, that grows down the page as you scroll, with each relationship and its quotes beside it.
-- **Map:** 306 linked companies and investors, 599 linked pairs, grouped by category. Filter by investment, acquisitions, partnerships, chips and cloud, shared people, or rivals and lawsuits.
-- **Evidence:** each link opens the sentence that states it, the news article cited for it, and the exact version of the page it came from.
-- **Connection finder:** choose any two companies to see the shortest chain between them, with evidence for each step.
-- **Trends:** valuation and revenue over time for the main AI labs.
+- **Company** (`#/company/<id>`): who it is tied to, in four groups: funded by, invests in, business ties, other ties. Choose a name and its proof appears beside it: the quote, the source and the date. `#/company/<id>/<other>` shares one piece of proof.
+- **Explore** (`#/sea`): one company in the middle and its best documented connections around it. Investors are above and the companies it backs are below, so arrows show which way the money went. Choose a connection (`#/sea/openai/nvidia`) to read its evidence: the date, the round, the investor's own part if stated, and every source. Reports of the same investment share a round id (`rounds` in `pipeline/corrections.json`), so they are counted once; records that only look alike are flagged. In the investor view, a second kind of tie opens as a preview, and one button shows which investors also work with the company. A list shows all connections. The choice, the filter and the record are in the address, so any view can be shared. The logic is in `src/lib/explore.js`.
+- **Quiz and industries** (`#/sea/most`, `#/sea/who-model-labs`): the wall of creatures, reached from the menu.
+- **About** (`#/about`): where the links come from, and what they can't tell you.
 
 ## How the data is made
 
@@ -26,7 +21,7 @@ The classifier (`pipeline/classify.mjs`) uses wording rules, not a language mode
 
 ### Accuracy
 
-The rules produced 701 matches, and an AI model then read every one. 625 (89%) were right as they were, 24 needed a different label or direction, and 52 were removed. Every decision is in `pipeline/corrections.json`. The rules were tuned on samples of the same articles, so expect lower accuracy on new text.
+The rules produced 696 matches, and an AI model then read every one. 620 (89%) were right as they were, 24 needed a different label or direction, and 52 were removed. Every decision is in `pipeline/corrections.json`. The rules were tuned on samples of the same articles, so expect lower accuracy on new text.
 
 ### Limits
 

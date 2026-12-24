@@ -3,7 +3,7 @@
   import { GROUPS } from './lib/atlas.js'
   let { atlas, links, selectedId = null, pathIds = [], mini = false, base = '#/network/' } = $props()
   let width = $state(0), height = $state(0), hoverId = $state(null)
-  let view = $state({ k: 1, x: 0, y: 0 })
+  let view = $state({ k: 1, x: 0, y: 0 }), whole = $state(1)
   const radius = (c) => 3 + Math.sqrt(c.degree) * 1.9
 
   const nodes = $derived.by(() => {
@@ -54,6 +54,8 @@
     for (const c of nodes.toSorted((a, b) => rank(b) - rank(a))) {
       if (lit && !lit.has(c.id)) continue
       if (mini && c.id !== selectedId) continue
+      // From far away only the best connected are named. Zooming in names the rest.
+      if (!lit && c.degree < 8 / (view.k / whole) ** 2) continue
       const big = c.degree >= 16, size = big || mini ? 14 : 12
       const w = c.name.length * size * 0.55 + 6, x = px(c), y = py(c)
       if (x < -40 || x > width + 40 || y < -20 || y > height + 20) continue
@@ -78,6 +80,7 @@
     const xs = list.map((c) => c.x), ys = list.map((c) => c.y)
     const [a, b, c, d] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
     const k = Math.min(mini ? 1.2 : 2.4, (width - 90) / (b - a || 1), (height - (mini ? 40 : 150)) / (d - c || 1))
+    whole = k
     view = { k, x: width / 2 - ((a + b) / 2) * k, y: height / 2 + (mini ? 0 : 22) - ((c + d) / 2) * k }
   }
   $effect(() => {
@@ -119,20 +122,20 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <svg {width} {height} role="group" aria-label="Map of {nodes.length} companies and {links.length} links" {@attach wheel}
     onpointerdown={mini ? null : down} onpointermove={mini ? null : drag} onclickcapture={(e) => { if (moved > 4) { e.preventDefault(); e.stopPropagation() } }} ondragstart={(e) => e.preventDefault()}>
-    <defs>{#each regions as g, i}<radialGradient id="g{mini ? 'm' : ''}{i}"><stop offset="0" stop-color={g.color} stop-opacity="0.16" /><stop offset="1" stop-color={g.color} stop-opacity="0" /></radialGradient>{/each}</defs>
+    <defs>{#each regions as g, i}<radialGradient id="g{mini ? 'm' : ''}{i}"><stop offset="0" stop-color="#f4f0e6" stop-opacity="0.05" /><stop offset="1" stop-color="#f4f0e6" stop-opacity="0" /></radialGradient>{/each}</defs>
     {#each regions as g, i (g.name)}<circle cx={px(g)} cy={py(g)} r={g.r * view.k} fill="url(#g{mini ? 'm' : ''}{i})" />{/each}
     {#each links as l (l.type + l.from + l.to)}
       {@const a = atlas.byId.get(l.from)}{@const b = atlas.byId.get(l.to)}
-      <path class={['tie', lit && (isLit(l) ? 'on' : 'off')]} d={curve(a, b)} stroke-width={Math.min(4, 0.7 + l.evidence.length * 0.3)} />
+      <path class={['tie', l.type === 'investment' && 'paid', lit && (isLit(l) ? 'on' : 'off')]} d={curve(a, b)} stroke-width={Math.min(4, 0.7 + l.evidence.length * 0.3)} />
     {/each}
     {#each nodes as c (c.id)}
-      <a href="{base}{c.id}" tabindex={mini ? -1 : 0} style="--c:{GROUPS[c.group]}" aria-label="{c.name}, linked to {c.degree} companies" class={['node', (c.id === selectedId || pathIds.includes(c.id)) && 'chosen', lit && !lit.has(c.id) && 'off']}
+      <a href="{base}{c.id}" tabindex={mini ? -1 : 0} aria-label="{c.name}, linked to {c.degree} companies" class={['node', c.group === 'Investors' && 'investor', (c.id === selectedId || pathIds.includes(c.id)) && 'chosen', lit && !lit.has(c.id) && 'off']}
         onpointerenter={(e) => { if (e.pointerType === 'mouse' && !fingers.size) hoverId = c.id }} onpointerleave={() => (hoverId = null)} onfocus={(e) => { if (e.currentTarget.matches(':focus-visible')) hoverId = c.id }} onblur={() => (hoverId = null)}>
         <circle class="hit" cx={px(c)} cy={py(c)} r={Math.max(10, r(c))} />
         <circle cx={px(c)} cy={py(c)} r={r(c)} />
       </a>
     {/each}
-    {#if !lit && !mini}{#each regionNames as g (g.name)}<text class="region" x={g.x} y={g.y} font-size={regionSize} style="--c:{g.color}" text-anchor="middle">{g.name}</text>{/each}{/if}
+    {#if !lit && !mini}{#each regionNames as g (g.name)}<text class="region" x={g.x} y={g.y} font-size={regionSize} text-anchor="middle">{g.name}</text>{/each}{/if}
     {#each labels as t (t.c.id)}
       <text class={['label', t.big && 'big', t.c.id === focusId && 'chosen']} x={t.x} y={t.y} font-size={t.size} text-anchor={t.anchor}>{t.c.name}</text>
     {/each}

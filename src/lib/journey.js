@@ -98,12 +98,23 @@ export function sharedBackers(atlas) {
   return [...arms.values()].filter((b) => b.arms.length === most)
 }
 
-// The one piece of evidence to show in a line or two: a whole, short, recent quote if there is one.
+// The one piece of evidence to show in a line or two: a whole, short, recent quote if there is one,
+// and a press report only if nothing firmer exists.
+const whole = (e) => /[.!?”"]$/.test(e.quote)
+const rank = (e) => (!e.quote ? 1 : !whole(e) ? 0 : e.quote.length > 200 ? 2 : 3) - (e.reported ? 2.5 : 0)
+export const recordsOf = (evidence, link) => link.evidence.map((i) => evidence[i]).sort((a, b) => rank(b) - rank(a) || evidenceDate(b) - evidenceDate(a))
 export function proofOf(evidence, link) {
-  const whole = (e) => /[.!?”"]$/.test(e.quote), rank = (e) => (!e.quote ? 1 : !whole(e) ? 0 : e.quote.length > 200 ? 2 : 3)
-  const e = link.evidence.map((i) => evidence[i]).sort((a, b) => rank(b) - rank(a) || evidenceDate(b) - evidenceDate(a))[0]
-  const c = e.cited[0], paper = c && (c.publisher || new URL(c.url).hostname).replace(/^www\./, '')
-  const day = c?.date && (/^\d{4}-\d\d-\d\d$/.test(c.date) ? new Date(c.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : c.date)
-  const sources = [e.quote && e.pageUrl && { text: 'Wikipedia', url: e.pageUrl }, c && { text: [paper, day].filter(Boolean).join(', '), url: c.url }].filter(Boolean)
-  return { quote: e.quote ? e.quote + (whole(e) ? '' : '…') : null, note: e.note?.replace(/, (First|Funding|Earlier)/, (m) => m.toLowerCase()), reported: e.reported, sources }
+  const e = recordsOf(evidence, link)[0]
+  const paper = (c) => (c.publisher || new URL(c.url).hostname).replace(/^www\./, '')
+  const day = (c) => c.date && (/^\d{4}-\d\d-\d\d$/.test(c.date) ? new Date(c.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : c.date)
+  const sources = [e.quote && e.pageUrl && { text: 'Wikipedia', url: e.pageUrl }, ...e.cited.filter((c, i) => e.cited.findIndex((d) => d.url === c.url) === i).map((c) => ({ text: [paper(c), day(c)].filter(Boolean).join(', '), url: c.url }))].filter(Boolean)
+  return { quote: e.quote ? e.quote + (whole(e) ? '' : '…') : null, note: e.note?.replace(/, (First|Funding|Earlier)/, (m) => m.toLowerCase()), reported: e.reported, alone: !!e.quote && !e.cited.length, sources }
+}
+
+// Who put money into the most companies here, and which ones.
+export function topBackers(atlas, most) {
+  const into = new Map()
+  for (const l of atlas.links) if (l.type === 'investment') into.set(l.from, (into.get(l.from) ?? new Set()).add(l.to))
+  return [...into].map(([id, to]) => ({ c: atlas.byId.get(id), n: to.size, to: [...to].map((t) => atlas.byId.get(t)).sort((a, b) => b.degree - a.degree) }))
+    .sort((a, b) => b.n - a.n || b.c.degree - a.c.degree).slice(0, most)
 }

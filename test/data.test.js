@@ -7,8 +7,8 @@ import { layoutFlow } from '../src/lib/flow.js'
 import { SIZE, poseBody, single } from '../src/lib/octopus.js'
 import { HANDS, SIDES, choose, stretch } from '../src/lib/grab.js'
 import { CATEGORIES, WORLD, layoutWorld, shortName, touch, world } from '../src/lib/world.js'
-import { LABELS, PAIRS, PICKS, backersOf, connected, landscape, proofOf, proofs, sharedBackers, sheets } from '../src/lib/journey.js'
-import { GROUPS, buildAtlas, findPath, markNames, neighbours, search, sideOf, visibleLinks } from '../src/lib/atlas.js'
+import { LABELS, PAIRS, PICKS, backersOf, connected, landscape, proofOf, proofs, sharedBackers, sheets, topBackers } from '../src/lib/journey.js'
+import { GROUPS, LENSES, TIES, tieOf, buildAtlas, findPath, markNames, neighbours, search, sideOf, visibleLinks } from '../src/lib/atlas.js'
 const read = (f) => JSON.parse(readFileSync(new URL(`../public/data/${f}`, import.meta.url)))
 const data = read('atlas.json'), evidence = read('evidence.json'), atlas = buildAtlas(data)
 const corrections = JSON.parse(readFileSync(new URL('../pipeline/corrections.json', import.meta.url)))
@@ -188,4 +188,43 @@ test('the landing page can show a source for every investor, and counts the shar
   const count = (from) => PICKS.filter((to) => data.links.some((l) => l.type === 'investment' && l.from === from && l.to === to)).length
   const most = Math.max(...data.companies.map((c) => count(c.id)))
   assert.deepEqual(sharedBackers(atlas).map((b) => b.id).sort(), data.companies.map((c) => c.id).filter((id) => count(id) === most).sort())
+})
+
+test('every link has a place on the company page and under one map filter', () => {
+  for (const l of data.links) {
+    for (const id of [l.from, l.to]) assert.ok(TIES.some((t) => t.id === tieOf(l, id)), l.type)
+    assert.equal(LENSES.filter((x) => x.types?.includes(l.type)).length, 1, l.type)
+  }
+})
+
+test('the biggest backers are counted once per company, and every one has its proof', () => {
+  const atlas = buildAtlas(read('atlas.json')), best = topBackers(atlas, 8)
+  assert.equal(best.length, 8)
+  best.forEach((b, i) => {
+    assert.equal(new Set(b.to).size, b.n)
+    if (i) assert.ok(best[i - 1].n >= b.n)
+    for (const c of b.to) assert.ok(atlas.links.some((l) => l.type === 'investment' && l.from === b.c.id && l.to === c.id && l.evidence.length))
+  })
+})
+
+test('every connected company belongs to a creature family that says what it stands for', async () => {
+  const { KINDS, whoId } = await import('../src/lib/creatures.js')
+  const groups = new Set(JSON.parse(readFileSync(new URL('../public/data/atlas.json', import.meta.url))).companies.map((c) => c.group))
+  for (const g of groups) assert.ok(KINDS[g]?.family && KINDS[g].why && KINDS[g].species.length, g)
+  assert.equal(new Set(Object.keys(KINDS).map(whoId)).size, Object.keys(KINDS).length)
+})
+
+test('a funding sentence credits the lead, every named investor, and the right fund', () => {
+  for (const id of ['sequoia-capital', 'andreessen-horowitz', 'thrive-capital', 'institutional-venture-partners']) assert.ok(has('investment', id, 'github'), id)
+  // CapitalG (once Google Capital) and GV are Alphabet's funds, not Google itself.
+  assert.ok(has('investment', 'capitalg', 'duolingo') && has('investment', 'capitalg', 'databricks') && has('investment', 'gv', 'synthesia'))
+  for (const id of ['duolingo', 'databricks', 'synthesia']) assert.ok(!has('investment', 'google', id), id)
+  assert.ok(has('investment', 'google', 'waymo') && has('investment', 'google', 'hugging-face'))
+})
+test('no investor named in a funding quote is missing from the data', () => {
+  const investors = data.companies.filter((c) => c.group === 'Investors' && c.name.length > 3)
+  for (const e of evidence) if (e.type === 'investment' && e.quote) for (const c of investors) {
+    if (!e.quote.includes(c.name) || [e.from, e.to].includes(c.id) || corrections.notInvestors[`${c.id}|${e.to}`]) continue
+    assert.ok(has('investment', c.id, e.to), `${c.name} > ${e.to}: ${e.quote}`)
+  }
 })

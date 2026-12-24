@@ -20,6 +20,7 @@ export function parseHash(hash) {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?')
   return { parts: path.split('/').map((p) => { try { return decodeURIComponent(p) } catch { return p } }), query: Object.fromEntries(new URLSearchParams(query)) }
 }
+/** @param {{ focus?: string, pair?: string, type?: string, from?: string, record?: string, filter?: string, also?: string, view?: string }} state */
 export function exploreHash({ focus, pair, type, from, record, filter, also, view }) {
   const q = new URLSearchParams()
   if (pair && type) { q.set('type', type); if (from) q.set('from', from); if (record) q.set('record', record) }

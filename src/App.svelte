@@ -3,6 +3,7 @@
   import { buildAtlas } from './lib/atlas.js'
   import About from './About.svelte'
   import Company from './Company.svelte'
+  import Compare from './Compare.svelte'
   import Explore from './Explore.svelte'
   import Sea from './Sea.svelte'
   import Logo from './Logo.svelte'
@@ -21,11 +22,14 @@
   const MOVED = { octopus: 'company', network: 'sea', path: 'sea', money: 'sea', ask: 'sea', stats: 'sea', arms: 'sea', category: 'sea', connect: 'sea' }
   const address = $derived(parseHash(hash))
   const route = $derived.by(() => { const [first, ...rest] = address.parts, now = MOVED[first]; return now ? [now, ...(['octopus', 'network', 'path'].includes(first) ? rest : [])] : [first, ...rest] })
+  // #/compare on its own opens the pair with the most to see.
+  const pair = $derived(route[0] === 'compare' ? [route[1] || 'openai', route[2] || (route[1] === 'anthropic' ? 'openai' : 'anthropic')] : null)
+  const lost = $derived(pair ? pair.find((id) => atlas && !atlas.byId.has(id)) : route[1])
   const company = $derived(atlas?.byId.get(route[1]) ?? null)
   // Only the landing page can be drawn before all the data is here.
   const landing = $derived(['', 'who', 'backs'].includes(route[0]))
-  const unknown = $derived(!!atlas && ((route[0] === 'company' && !company) || (route[0] === 'sea' && !!route[1] && !company && route[1] !== 'most' && !route[1].startsWith('who-'))))
-  const page = $derived(landing ? 'home' : !atlas || (!evidence && route[0] !== 'about') ? 'wait' : unknown ? 'missing' : route[0] === 'company' && company ? 'company' : ['about', 'sea'].includes(route[0]) ? route[0] : 'home')
+  const unknown = $derived(!!atlas && ((!!pair && !!lost) || (route[0] === 'company' && !company) || (route[0] === 'sea' && !!route[1] && !company && route[1] !== 'most' && !route[1].startsWith('who-'))))
+  const page = $derived(landing ? 'home' : !atlas || (!evidence && route[0] !== 'about' && !pair) ? 'wait' : unknown ? 'missing' : route[0] === 'company' && company ? 'company' : ['about', 'sea', 'compare'].includes(route[0]) ? route[0] : 'home')
   // The quiz and the categories have their own page. Everything else under #/sea is the map.
   const map = $derived(page === 'sea' && route[1] !== 'most' && !route[1]?.startsWith('who-'))
   // Searching from a profile opens a profile. From anywhere else it opens the map.
@@ -34,9 +38,9 @@
   const phone = $derived(wide < 760), mac = /Mac|iP/.test(navigator.platform)
   async function find() { menu?.hidePopover(); if (phone) { searching = true; sheet.showModal() } await tick(); document.querySelector(phone ? 'dialog .picker input' : 'header .picker input')?.focus() }
   function key(e) { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && atlas) { e.preventDefault(); find() } }
-  const title = $derived(page === 'company' ? `${company.name} | AI Atlas` : page === 'wait' ? 'AI Atlas' : page === 'home' ? (route[0] === 'who' && PICKS.includes(route[1]) ? `Who is behind ${LABELS[PICKS.indexOf(route[1])]}? | AI Atlas` : 'AI Atlas: who is behind the AI companies?') : page === 'about' ? 'About | AI Atlas' : page === 'missing' ? 'Not found | AI Atlas' : `${route[1] === 'most' ? 'Who backs the most AI companies?' : map ? (FILTERS.find((f) => f.id === address.query.filter) ?? FILTERS[0]).ask(company ? shortName(company) : 'OpenAI') : 'Browse industries'} | AI Atlas`)
+  const title = $derived(page === 'company' ? `${company.name} | AI Atlas` : page === 'wait' ? 'AI Atlas' : page === 'home' ? (route[0] === 'who' && PICKS.includes(route[1]) ? `Who is behind ${LABELS[PICKS.indexOf(route[1])]}? | AI Atlas` : 'AI Atlas: who is behind the AI companies?') : page === 'about' ? 'About | AI Atlas' : page === 'compare' ? `Who invested in both ${pair.map((id) => shortName(atlas.byId.get(id))).join(' and ')}? | AI Atlas` : page === 'missing' ? 'Not found | AI Atlas' : `${route[1] === 'most' ? 'Who backs the most AI companies?' : map ? (FILTERS.find((f) => f.id === address.query.filter) ?? FILTERS[0]).ask(company ? shortName(company) : 'OpenAI') : 'Browse industries'} | AI Atlas`)
   // Choosing something on a page keeps your place. A new page or company starts at the top.
-  function moved() { const was = `${page} ${company?.id}`; hash = location.hash; menu?.hidePopover(); if (`${page} ${company?.id}` !== was) tick().then(() => scrollTo(0, 0)) }
+  function moved() { const place = () => `${page} ${pair ? '' : company?.id}`, was = place(); hash = location.hash; menu?.hidePopover(); if (place() !== was) tick().then(() => scrollTo(0, 0)) }
 </script>
 
 <svelte:head><title>{title}</title></svelte:head>
@@ -46,14 +50,14 @@
 <header>
   <a class="brand" href="#/"><Logo /><span>AI Atlas</span></a>
   <nav aria-label="Main">
-    {#if !phone}{#each [['sea', 'Explore'], ['about', 'About']] as [p, label] (p)}<a href="#/{p}" aria-current={page === p ? 'page' : undefined}>{label}</a>{/each}{/if}
+    {#if !phone}{#each [['compare', 'Compare'], ['sea', 'Explore'], ['about', 'About']] as [p, label] (p)}<a href="#/{p}" aria-current={page === p ? 'page' : undefined}>{label}</a>{/each}{/if}
   </nav>
   {#if phone}<button class="icon" aria-label="Find a company or investor" disabled={!atlas} onclick={find}>{@render lens()}</button>
   {:else}<div class="find">{@render lens()}{#if atlas}<Picker {atlas} label="Find a company or investor" placeholder="Find a company or investor" onpick={open} />{/if}<kbd aria-hidden="true">{mac ? '⌘ K' : 'Ctrl K'}</kbd></div>{/if}
   <button class="icon" popovertarget="menu" aria-label="More"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" /></svg></button>
 </header>
 <nav id="menu" popover="auto" aria-label="More" bind:this={menu}>
-  {#if phone}<a href="#/sea">Explore</a><a href="#/about">About</a>{/if}
+  {#if phone}<a href="#/compare">Compare</a><a href="#/sea">Explore</a><a href="#/about">About</a>{/if}
   <a href="#/sea/who-model-labs">Browse industries</a><a href="#/sea/most">Who backs the most companies?</a>
 </nav>
 <dialog bind:this={sheet} aria-label="Find a company or investor" onclose={() => (searching = false)}>
@@ -64,5 +68,6 @@
 {:else if page === 'company'}{#key company.id}<Company {atlas} {company} {evidence} chosen={route[2]} part={route[3]} />{/key}
 {:else if map}<Explore {atlas} {evidence} id={route[1]} to={route[2]} query={address.query} onsearch={find} />
 {:else if page === 'sea'}<Sea {atlas} id={route[1]} />
-{:else if page === 'missing'}<main class="page"><h1>We don't have that one</h1><p class="intro">No company or investor here has the address “{route[1]}”. Search for it above, or <a href="#/sea">explore the map</a>.</p></main>
+{:else if page === 'compare'}<Compare {atlas} left={pair[0]} right={pair[1]} investor={address.query.investor} view={address.query.group} />
+{:else if page === 'missing'}<main class="page"><h1>We don't have that one</h1><p class="intro">No company or investor here has the address “{lost}”. Search for it above, or <a href="#/sea">explore the map</a>.</p></main>
 {:else}<About stats={atlas.stats} />{/if}

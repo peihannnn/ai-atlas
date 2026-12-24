@@ -42,3 +42,6 @@ export const isQuotation = (e: EvidenceRecord): e is Quotation => typeof e.quote
 
 /** One direction of one kind of tie. `evidence` holds positions in evidence.json. */
 export interface Link { type: LinkType; from: string; to: string; evidence: number[] }
+
+/** What buildAtlas returns, as far as TypeScript files use it so far. */
+export interface Atlas { companies: Company[]; links: Link[]; byId: Map<string, Company> }
